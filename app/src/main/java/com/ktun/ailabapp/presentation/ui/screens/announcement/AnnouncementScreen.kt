@@ -11,8 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,6 +37,9 @@ import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
 import com.ktun.ailabapp.presentation.ui.components.navigation.AiLabTopBar
 import com.ktun.ailabapp.ui.theme.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -200,7 +201,7 @@ fun AnnouncementScreen(
                                         verticalArrangement = Arrangement.spacedBy(screenHeight * 0.015f)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Info,
+                                            imageVector = ImageVector.vectorResource(id = R.drawable.ic_info),
                                             contentDescription = null,
                                             tint = AiLabTheme.headlineColor.copy(alpha = 0.3f),
                                             modifier = Modifier.size(screenWidth * 0.18f)

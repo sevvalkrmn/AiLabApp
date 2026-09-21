@@ -22,6 +22,17 @@ class AllProjectsViewModel @Inject constructor(
         loadProjects()
     }
 
+    /** Spinner göstermeden listeyi yeniler; ilk yükleme sürerken bir şey yapmaz. */
+    fun refreshSilently() {
+        if (_state.value.isLoading) return
+        viewModelScope.launch {
+            val result = getAllProjectsUseCase()
+            if (result is NetworkResult.Success) {
+                _state.update { it.copy(projects = result.data ?: emptyList(), error = null) }
+            }
+        }
+    }
+
     fun loadProjects() {
         _state.update { it.copy(isLoading = true, error = null) }
 

@@ -28,6 +28,9 @@ sealed class Screen(val route: String) {
 
     object CreateProject : Screen("create_project")
     object AllProjects : Screen("all_projects")
+    object ManageProject : Screen("manage_project/{projectId}") {
+        fun createRoute(projectId: String) = "manage_project/$projectId"
+    }
 
     object TaskHistory : Screen("task_history/{userId}/{userName}") {
         fun createRoute(userId: String, userName: String) = "task_history/$userId/${Uri.encode(userName)}"

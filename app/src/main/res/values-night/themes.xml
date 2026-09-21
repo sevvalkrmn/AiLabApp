@@ -2,12 +2,12 @@
 <resources>
 
     <!--
-      Koyu temada arka plan rengi (primary_blue = Md3DarkPrimary, #2536D8)
-      koyu renkli olduğu için status/navigation bar ikonları açık
+      Koyu temada arka plan rengi (primary_blue = Md3DarkPrimary) koyu
+      renkli olduğu sürece status/navigation bar ikonları açık
       (windowLight*=false) olmalı — açık temayla aynı, çünkü bu projenin
-      dark mode paletinde "primary" bilerek koyu/doygun mavi ailesinde
-      tutulmuştur (klasik MD3'ün "koyu temada primary açılır" kuralının
-      aksine).
+      dark mode paletinde "primary" bilerek koyu tonda tutulmuştur (klasik
+      MD3'ün "koyu temada primary açılır" kuralının aksine). primary_blue
+      açık bir tona değiştirilirse bu iki bayrak da true'ya çevrilmelidir.
     -->
     <style name="Theme.AiLabApp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/primary_blue</item>

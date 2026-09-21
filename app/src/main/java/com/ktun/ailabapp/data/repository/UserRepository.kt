@@ -16,6 +16,12 @@ class UserRepository @Inject constructor(
     private val usersApi: UsersApi,
     private val projectRepository: ProjectRepository
 ) : IUserRepository {
+
+    private companion object {
+        const val ALL_USERS_PAGE_SIZE = 50
+        const val MAX_PAGES = 100
+    }
+
     override suspend fun getAllUsers(
         pageNumber: Int,
         pageSize: Int
@@ -35,6 +41,38 @@ class UserRepository @Inject constructor(
                     NetworkResult.Error("Kullanıcılar yüklenemedi: ${response.code()}")
                 }
             }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+        }
+    }
+
+    override suspend fun getAllUsersAllPages(): NetworkResult<List<User>> = withContext(Dispatchers.IO) {
+        try {
+            val users = mutableListOf<User>()
+            var page = 1
+
+            while (page <= MAX_PAGES) {
+                val response = usersApi.getAllUsers(page, ALL_USERS_PAGE_SIZE)
+
+                if (response.code() == 401) return@withContext NetworkResult.Error("Oturum süresi doldu")
+                val body = response.body()
+                if (!response.isSuccessful || body == null) {
+                    return@withContext NetworkResult.Error("Kullanıcılar yüklenemedi: ${response.code()}")
+                }
+
+                users += body.items.map { it.toUser() }
+
+                val hasMore = when {
+                    body.items.isEmpty() -> false
+                    body.totalPages > 0 -> page < body.totalPages
+                    body.totalCount > 0 -> users.size < body.totalCount
+                    else -> body.items.size >= ALL_USERS_PAGE_SIZE
+                }
+                if (!hasMore) break
+                page++
+            }
+
+            NetworkResult.Success(users)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Bilinmeyen hata")
         }

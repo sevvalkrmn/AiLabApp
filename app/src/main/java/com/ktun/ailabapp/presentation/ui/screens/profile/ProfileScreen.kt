@@ -12,8 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,6 +41,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,7 +134,7 @@ fun ProfileScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                        Icon(ImageVector.vectorResource(id = R.drawable.ic_photo_library), contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Galeriden Seç")
                     }
@@ -146,7 +146,7 @@ fun ProfileScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Person, contentDescription = null)
+                        Icon(ImageVector.vectorResource(id = R.drawable.ic_person_outline), contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Hazır Avatar Seç")
                     }
@@ -275,7 +275,7 @@ fun ProfileScreen(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Default.Person,
+                                                imageVector = ImageVector.vectorResource(id = R.drawable.ic_person_outline),
                                                 contentDescription = "Varsayılan Avatar",
                                                 modifier = Modifier.size(screenWidth * 0.2f),
                                                 tint = AiLabTheme.headlineColor
@@ -361,13 +361,13 @@ fun ProfileScreen(
 
                         // Menü öğeleri animasyonu
                         val menuItems = mutableListOf(
-                            Triple(Icons.Default.Person, "Profil Fotoğrafını Değiştir") { showPhotoSourceDialog = true },
-                            Triple(Icons.Default.Email, "E-posta Adresini Değiştir") { showUpdateEmailDialog = true },
-                            Triple(Icons.Default.Lock, "Şifreyi Değiştir") { showChangePasswordDialog = true },
-                            Triple(Icons.Default.Phone, "Telefon Numarasını Değiştir") { showUpdatePhoneDialog = true }
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_person_outline), "Profil Fotoğrafını Değiştir") { showPhotoSourceDialog = true },
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_mail), "E-posta Adresini Değiştir") { showUpdateEmailDialog = true },
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_lock), "Şifreyi Değiştir") { showChangePasswordDialog = true },
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_call), "Telefon Numarasını Değiştir") { showUpdatePhoneDialog = true }
                         )
                         if (uiState.isAdmin) {
-                            menuItems.add(Triple(Icons.Default.AdminPanelSettings, "Admin Panele Git", onNavigateToAdminPanel))
+                            menuItems.add(Triple(ImageVector.vectorResource(id = R.drawable.ic_admin_panel_settings), "Admin Panele Git", onNavigateToAdminPanel))
                         }
 
                         menuItems.forEachIndexed { idx, (icon, text, onClick) ->
@@ -411,7 +411,7 @@ fun ProfileScreen(
                                 variant = AiLabButtonVariant.Danger,
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Default.ExitToApp,
+                                        ImageVector.vectorResource(id = R.drawable.ic_exit_to_app),
                                         contentDescription = null,
                                         modifier = Modifier.size(screenWidth * 0.05f)
                                     )
@@ -501,7 +501,7 @@ fun ProfileMenuItem(
             }
 
             Icon(
-                imageVector = Icons.Default.KeyboardArrowRight,
+                imageVector = ImageVector.vectorResource(id = R.drawable.ic_keyboard_arrow_right),
                 contentDescription = "Git",
                 tint = AiLabTheme.headlineColor.copy(alpha = 0.3f),
                 modifier = Modifier.size(screenWidth * 0.05f)

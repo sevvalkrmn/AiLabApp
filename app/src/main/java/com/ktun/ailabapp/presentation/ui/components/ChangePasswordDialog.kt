@@ -2,9 +2,6 @@ package com.ktun.ailabapp.presentation.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -16,6 +13,9 @@ import androidx.compose.ui.unit.sp
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonSize
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @Composable
 fun ChangePasswordDialog(
@@ -52,7 +52,7 @@ fun ChangePasswordDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         IconButton(onClick = { oldPassVisible = !oldPassVisible }) {
-                            Icon(imageVector = if (oldPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, contentDescription = null)
+                            Icon(imageVector = if (oldPassVisible) ImageVector.vectorResource(id = R.drawable.ic_visibility) else ImageVector.vectorResource(id = R.drawable.ic_visibility_off), contentDescription = null)
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -67,7 +67,7 @@ fun ChangePasswordDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         IconButton(onClick = { newPassVisible = !newPassVisible }) {
-                            Icon(imageVector = if (newPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, contentDescription = null)
+                            Icon(imageVector = if (newPassVisible) ImageVector.vectorResource(id = R.drawable.ic_visibility) else ImageVector.vectorResource(id = R.drawable.ic_visibility_off), contentDescription = null)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -92,7 +92,7 @@ fun ChangePasswordDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         IconButton(onClick = { confirmPassVisible = !confirmPassVisible }) {
-                            Icon(imageVector = if (confirmPassVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff, contentDescription = null)
+                            Icon(imageVector = if (confirmPassVisible) ImageVector.vectorResource(id = R.drawable.ic_visibility) else ImageVector.vectorResource(id = R.drawable.ic_visibility_off), contentDescription = null)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

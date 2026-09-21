@@ -72,9 +72,15 @@ val Md3LightSurfaceContainerHighest = Color(0xFFE4E1E9)
  * doygun mavi ailesinde tutulmuştur):
  *
  *   DarkBackground=#090D24  DarkSurface=#101637      DarkSurfaceVariant=#171E45
- *   DarkPrimary=#2536D8     DarkPrimaryPressed=#19269F  DarkPrimaryLight=#7180FF
+ *   DarkPrimary=(bkz. Md3DarkPrimary aşağıda — güncel değer için buraya bakın)
+ *   DarkPrimaryPressed=#19269F  DarkPrimaryLight=#7180FF
  *   DarkTextPrimary=#F5F6FF DarkTextSecondary=#B8BED8   DarkTextDisabled=#858CA8
  *   DarkOutline=#535B7D     DarkError=#FF6B73           DarkSuccess=#50D890
+ *
+ * ÖNEMLİ: Md3DarkPrimary değiştirildiğinde res/values-night/colors.xml
+ * içindeki primary_blue de EL İLE aynı değere güncellenmelidir — native
+ * splash ekranı ve status/navigation bar rengi Compose'dan ayrı,
+ * bağımsız bir XML kaynağından okunur ve otomatik senkronize olmaz.
  *
  * primaryContainer/errorContainer/successContainer ve surface-container
  * kademeleri spec'te verilmediği için, aynı ailenin HCT tonlarından

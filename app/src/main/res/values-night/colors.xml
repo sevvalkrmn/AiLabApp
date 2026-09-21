@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      Koyu tema için "primary" rengi — Theme.kt > Md3DarkPrimary (#2536D8,
-      proje dark mode paletindeki DarkPrimary) ile aynı değer. Compose'dan
+      Koyu tema için "primary" rengi — Theme.kt > Md3DarkPrimary (ui/theme/Color.kt
+      içindeki değerle birebir aynı olmalı) ile senkron tutulur. Compose'dan
       önce çizilen native splash ekranı ile status bar / navigation bar
       renklerinin, uygulama içindeki MD3 koyu temayla eşleşmesi için
-      kullanılır.
+      kullanılır. Md3DarkPrimary her değiştiğinde bu satır da güncellenmeli.
     -->
-    <color name="primary_blue">#FF2536D8</color>
+    <color name="primary_blue">#FF360185</color>
 </resources>

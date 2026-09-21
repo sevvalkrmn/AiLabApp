@@ -9,9 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,11 +23,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.ktun.ailabapp.data.model.Announcement
 import com.ktun.ailabapp.data.remote.dto.response.TaskResponse
 import com.ktun.ailabapp.presentation.ui.components.BottomNavigationBar
 import com.ktun.ailabapp.presentation.ui.components.DebugButton
@@ -41,6 +42,8 @@ import com.ktun.ailabapp.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,7 +146,6 @@ fun HomeScreen(
                         },
                         {
                             ProfileCard(
-                                totalScore = uiState.user?.totalScore ?: 0.0,
                                 avatarUrl = uiState.user?.profileImageUrl,
                                 lastEntryDate = uiState.lastEntryDate,
                                 teammatesInside = uiState.teammatesInside,
@@ -155,14 +157,15 @@ fun HomeScreen(
                         {
                             CurrentTasksCard(
                                 tasks = uiState.currentTasks,
-                                onTaskClick = { task -> viewModel.loadTaskDetail(task.id) },
+                                onSeeAllClick = onNavigateToProjects,
                                 screenWidth = screenWidth,
                                 screenHeight = screenHeight
                             )
                         },
                         {
-                            BottomCard(
-                                topUsers = uiState.topUsers,
+                            RecentAnnouncementsCard(
+                                announcements = announcementUiState.announcements,
+                                onSeeAllClick = onNavigateToChat,
                                 screenWidth = screenWidth,
                                 screenHeight = screenHeight
                             )
@@ -252,7 +255,7 @@ fun LabOccupancyCard(currentOccupancy: Int, totalCapacity: Int, screenWidth: Dp,
 }
 
 @Composable
-fun ProfileCard(totalScore: Double, avatarUrl: String?, lastEntryDate: String?, teammatesInside: Int, totalTeammates: Int, screenWidth: Dp, screenHeight: Dp) {
+fun ProfileCard(avatarUrl: String?, lastEntryDate: String?, teammatesInside: Int, totalTeammates: Int, screenWidth: Dp, screenHeight: Dp) {
     // Koyu temada "Profilim" ekranındaki gibi koyu (surface) zemin kullanılır;
     // yazılar/ikonlar beyaza yakın (onSurface). Açık temada eski dolu-primary
     // kart görünümü aynen korunur.
@@ -267,18 +270,15 @@ fun ProfileCard(totalScore: Double, avatarUrl: String?, lastEntryDate: String?, 
                     AsyncImage(model = avatarUrl, contentDescription = "Profil Fotoğrafı", modifier = Modifier.size(screenWidth * 0.18f).clip(CircleShape).background(avatarBg), contentScale = ContentScale.Crop)
                 } else {
                     Box(modifier = Modifier.size(screenWidth * 0.18f).clip(CircleShape).background(avatarBg), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = AiLabTheme.headlineColor, modifier = Modifier.size(screenWidth * 0.1f))
+                        Icon(ImageVector.vectorResource(id = R.drawable.ic_person_outline), contentDescription = null, tint = AiLabTheme.headlineColor, modifier = Modifier.size(screenWidth * 0.1f))
                     }
                 }
-                Spacer(modifier = Modifier.height(screenHeight * 0.01f))
-                Text(text = "${totalScore.toInt()}", fontSize = (screenWidth.value * 0.08f).sp, fontWeight = FontWeight.Bold, color = onCard)
-                Text(text = "Puan", fontSize = (screenWidth.value * 0.03f).sp, color = onCard.copy(alpha = 0.9f))
             }
             Box(modifier = Modifier.width(2.dp).height(screenHeight * 0.12f).background(onCard.copy(alpha = 0.3f)))
-            Spacer(modifier = Modifier.width(screenWidth * 0.04f))
+            Spacer(modifier = Modifier.width(screenWidth * 0.07f))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarToday, contentDescription = null, tint = onCard, modifier = Modifier.size(screenWidth * 0.05f))
+                    Icon(ImageVector.vectorResource(id = R.drawable.ic_calendar_today), contentDescription = null, tint = onCard, modifier = Modifier.size(screenWidth * 0.05f))
                     Spacer(modifier = Modifier.width(screenWidth * 0.02f))
                     Column {
                         Text(text = "Son Giriş Tarihim", fontSize = (screenWidth.value * 0.03f).sp, color = onCard.copy(alpha = 0.8f))
@@ -292,7 +292,7 @@ fun ProfileCard(totalScore: Double, avatarUrl: String?, lastEntryDate: String?, 
                 HorizontalDivider(color = onCard.copy(alpha = 0.3f), thickness = AppDimensions.borderWidth)
                 Spacer(modifier = Modifier.height(screenHeight * 0.015f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Group, contentDescription = null, tint = onCard, modifier = Modifier.size(screenWidth * 0.05f))
+                    Icon(ImageVector.vectorResource(id = R.drawable.ic_group), contentDescription = null, tint = onCard, modifier = Modifier.size(screenWidth * 0.05f))
                     Spacer(modifier = Modifier.width(screenWidth * 0.02f))
                     Column {
                         Text(text = "Lab'daki Takım Arkadaşları", fontSize = (screenWidth.value * 0.03f).sp, color = onCard.copy(alpha = 0.8f))
@@ -307,7 +307,7 @@ fun ProfileCard(totalScore: Double, avatarUrl: String?, lastEntryDate: String?, 
 @Composable
 fun CurrentTasksCard(
     tasks: List<TaskResponse>,
-    onTaskClick: (TaskResponse) -> Unit,
+    onSeeAllClick: () -> Unit,
     screenWidth: Dp,
     screenHeight: Dp
 ) {
@@ -315,7 +315,7 @@ fun CurrentTasksCard(
     val cardBg = if (isDark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary
     val onCard = if (isDark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().bounceClick(onClick = onSeeAllClick),
         colors = CardDefaults.cardColors(containerColor = cardBg),
         shape = RoundedCornerShape(screenWidth * 0.04f)
     ) {
@@ -324,17 +324,37 @@ fun CurrentTasksCard(
                 .fillMaxWidth()
                 .padding(screenWidth * 0.04f)
         ) {
-            Text(
-                text = "Güncel Görevler",
-                fontSize = (screenWidth.value * 0.04f).sp,
-                fontWeight = FontWeight.Bold,
-                color = onCard,
-                modifier = Modifier.padding(bottom = screenHeight * 0.015f)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = screenHeight * 0.015f),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        ImageVector.vectorResource(id = R.drawable.ic_check_circle),
+                        contentDescription = null,
+                        tint = onCard,
+                        modifier = Modifier.size(screenWidth * 0.045f)
+                    )
+                    Spacer(modifier = Modifier.width(screenWidth * 0.02f))
+                    Text(
+                        text = "Güncel Görevler",
+                        fontSize = (screenWidth.value * 0.04f).sp,
+                        fontWeight = FontWeight.Bold,
+                        color = onCard
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "Tümünü Gör", fontSize = (screenWidth.value * 0.03f).sp, color = onCard.copy(alpha = 0.8f))
+                    Icon(ImageVector.vectorResource(id = R.drawable.ic_keyboard_arrow_right), contentDescription = null, tint = onCard.copy(alpha = 0.8f), modifier = Modifier.size(screenWidth * 0.045f))
+                }
+            }
 
             if (tasks.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(screenHeight * 0.15f),
+                    modifier = Modifier.fillMaxWidth().height(screenHeight * 0.145f),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "Aktif görev yok", fontSize = (screenWidth.value * 0.035f).sp, color = onCard.copy(alpha = 0.7f))
@@ -343,13 +363,12 @@ fun CurrentTasksCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(screenHeight * 0.18f)
+                        .height(screenHeight * 0.145f)
                         .verticalScroll(androidx.compose.foundation.rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(screenHeight * 0.01f)
                 ) {
                     tasks.forEach { task ->
                         TaskItem(
-                            icon = Icons.Default.Create,
                             title = task.title,
                             frequency = task.projectName,
                             status = when (task.status) {
@@ -364,7 +383,6 @@ fun CurrentTasksCard(
                                 "Todo" -> AiLabTheme.extendedColors.warning
                                 else -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            onClick = { onTaskClick(task) },
                             screenWidth = screenWidth,
                             screenHeight = screenHeight
                         )
@@ -377,12 +395,10 @@ fun CurrentTasksCard(
 
 @Composable
 fun TaskItem(
-    icon: ImageVector,
     title: String,
     frequency: String,
     status: String,
     statusColor: Color,
-    onClick: () -> Unit,
     screenWidth: Dp,
     screenHeight: Dp
 ) {
@@ -393,15 +409,10 @@ fun TaskItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .bounceClick(onClick = onClick)
             .background(itemBg, RoundedCornerShape(screenWidth * 0.025f))
-            .padding(horizontal = screenWidth * 0.025f, vertical = screenWidth * 0.018f),
+            .padding(horizontal = screenWidth * 0.025f, vertical = screenWidth * 0.011f),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(screenWidth * 0.09f).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(screenWidth * 0.045f))
-        }
-        Spacer(modifier = Modifier.width(screenWidth * 0.025f))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, fontSize = (screenWidth.value * 0.035f).sp, fontWeight = FontWeight.Bold, color = AiLabTheme.headlineColor, maxLines = 1)
             Text(text = frequency, fontSize = (screenWidth.value * 0.025f).sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -411,66 +422,96 @@ fun TaskItem(
 }
 
 @Composable
-fun BottomCard(topUsers: List<TopUserItem>, screenWidth: Dp, screenHeight: Dp) {
+fun RecentAnnouncementsCard(
+    announcements: List<Announcement>,
+    onSeeAllClick: () -> Unit,
+    screenWidth: Dp,
+    screenHeight: Dp
+) {
     val isDark = AiLabTheme.isDark
     val cardBg = if (isDark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary
     val onCard = if (isDark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary
-    Card(modifier = Modifier.fillMaxWidth().height(screenHeight * 0.25f), colors = CardDefaults.cardColors(containerColor = cardBg), shape = RoundedCornerShape(screenWidth * 0.04f)) {
-        Column(modifier = Modifier.fillMaxSize().padding(screenWidth * 0.04f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.padding(bottom = screenHeight * 0.015f)) {
-                Icon(imageVector = Icons.Default.Star, contentDescription = null, tint = AiLabTheme.extendedColors.gold, modifier = Modifier.size(screenWidth * 0.05f))
-                Spacer(modifier = Modifier.width(screenWidth * 0.02f))
-                Text(text = "LİDERLİK TABLOSU", fontSize = (screenWidth.value * 0.04f).sp, fontWeight = FontWeight.Light, color = onCard, letterSpacing = 1.5.sp)
-                Spacer(modifier = Modifier.width(screenWidth * 0.02f))
-                Icon(imageVector = Icons.Default.Star, contentDescription = null, tint = AiLabTheme.extendedColors.gold, modifier = Modifier.size(screenWidth * 0.05f))
+    // Okunmamışlar önce gelsin ki en dikkat gerektirenler ilk bakışta görülsün.
+    val recent = remember(announcements) {
+        announcements.sortedByDescending { !it.isRead }.take(3)
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth().bounceClick(onClick = onSeeAllClick),
+        colors = CardDefaults.cardColors(containerColor = cardBg),
+        shape = RoundedCornerShape(screenWidth * 0.04f)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(screenWidth * 0.04f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(ImageVector.vectorResource(id = R.drawable.ic_notifications_outline), contentDescription = null, tint = onCard, modifier = Modifier.size(screenWidth * 0.05f))
+                    Spacer(modifier = Modifier.width(screenWidth * 0.02f))
+                    Text(text = "Son Duyurular", fontSize = (screenWidth.value * 0.04f).sp, fontWeight = FontWeight.Bold, color = onCard)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "Tümünü Gör", fontSize = (screenWidth.value * 0.03f).sp, color = onCard.copy(alpha = 0.8f))
+                    Icon(ImageVector.vectorResource(id = R.drawable.ic_keyboard_arrow_right), contentDescription = null, tint = onCard.copy(alpha = 0.8f), modifier = Modifier.size(screenWidth * 0.045f))
+                }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-                LeaderboardUser(user = topUsers.getOrNull(1), borderColor = AiLabTheme.extendedColors.silver, onCard = onCard, rank = 2, screenWidth = screenWidth, screenHeight = screenHeight)
-                LeaderboardUser(user = topUsers.getOrNull(0), borderColor = AiLabTheme.extendedColors.gold, onCard = onCard, rank = 1, screenWidth = screenWidth, screenHeight = screenHeight, isFirst = true)
-                LeaderboardUser(user = topUsers.getOrNull(2), borderColor = AiLabTheme.extendedColors.bronze, onCard = onCard, rank = 3, screenWidth = screenWidth, screenHeight = screenHeight)
+
+            Spacer(modifier = Modifier.height(screenHeight * 0.015f))
+
+            // Güncel Görevler kartıyla birebir aynı sabit yükseklik: duyuru
+            // sayısı 0-3 arasında değiştikçe kart boyu oynamasın diye.
+            if (recent.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(screenHeight * 0.10f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Henüz duyuru yok", fontSize = (screenWidth.value * 0.032f).sp, color = onCard.copy(alpha = 0.7f))
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(screenHeight * 0.10f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(screenHeight * 0.014f)
+                ) {
+                    recent.forEach { announcement ->
+                        AnnouncementPreviewItem(announcement = announcement, onCard = onCard, screenWidth = screenWidth)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun LeaderboardUser(user: TopUserItem?, borderColor: Color, onCard: Color, rank: Int, screenWidth: Dp, screenHeight: Dp, isFirst: Boolean = false) {
-    val avatarSize = if (isFirst) screenWidth * 0.2f else screenWidth * 0.16f
-    // Kartın kendisi koyu temada "surface" olduğu için avatarın iç dairesi
-    // fark edilsin diye bir ton daha açık (surfaceVariant) kullanılır.
-    val avatarInnerBg = if (AiLabTheme.isDark) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(screenWidth * 0.28f)) {
-        if (user != null) {
-            val animatedScore by androidx.compose.animation.core.animateIntAsState(
-                targetValue = user.score.toInt(),
-                animationSpec = androidx.compose.animation.core.tween(
-                    durationMillis = 1200,
-                    easing = androidx.compose.animation.core.FastOutSlowInEasing
-                ),
-                label = "scoreCount"
+private fun AnnouncementPreviewItem(announcement: Announcement, onCard: Color, screenWidth: Dp) {
+    Row(verticalAlignment = Alignment.Top) {
+        Box(
+            modifier = Modifier
+                .padding(top = screenWidth * 0.018f)
+                .size(screenWidth * 0.016f)
+                .background(if (!announcement.isRead) onCard else Color.Transparent, CircleShape)
+        )
+        Spacer(modifier = Modifier.width(screenWidth * 0.02f))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = announcement.title,
+                fontSize = (screenWidth.value * 0.033f).sp,
+                fontWeight = if (!announcement.isRead) FontWeight.Bold else FontWeight.Medium,
+                color = onCard,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-
-            Box(contentAlignment = Alignment.Center) {
-                if (!user.avatarUrl.isNullOrEmpty()) {
-                    AsyncImage(model = user.avatarUrl, contentDescription = "Avatar", modifier = Modifier.size(avatarSize).clip(CircleShape).background(borderColor).padding(3.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                } else {
-                    Box(modifier = Modifier.size(avatarSize).background(borderColor, CircleShape).padding(3.dp).background(avatarInnerBg, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = AiLabTheme.headlineColor, modifier = Modifier.size(avatarSize * 0.5f))
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(screenHeight * 0.008f))
-            Text(text = user.name.split(" ").firstOrNull() ?: user.name, fontSize = (screenWidth.value * 0.032f).sp, fontWeight = FontWeight.Bold, color = onCard, maxLines = 1)
-            Spacer(modifier = Modifier.height(screenHeight * 0.005f))
-            Box(modifier = Modifier.background(borderColor, RoundedCornerShape(50)).padding(horizontal = screenWidth * 0.025f, vertical = screenHeight * 0.004f)) {
-                Text(text = "$animatedScore puan", fontSize = (screenWidth.value * 0.028f).sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            }
-        } else {
-            Box(modifier = Modifier.size(avatarSize).background(onCard.copy(alpha = 0.2f), CircleShape))
-            Spacer(modifier = Modifier.height(screenHeight * 0.008f))
-            Box(modifier = Modifier.width(screenWidth * 0.15f).height(screenHeight * 0.015f).background(onCard.copy(alpha = 0.2f), RoundedCornerShape(50)))
-            Spacer(modifier = Modifier.height(screenHeight * 0.005f))
-            Box(modifier = Modifier.width(screenWidth * 0.12f).height(screenHeight * 0.012f).background(onCard.copy(alpha = 0.2f), RoundedCornerShape(50)))
+            Text(
+                text = announcement.content,
+                fontSize = (screenWidth.value * 0.028f).sp,
+                color = onCard.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

@@ -3,10 +3,6 @@ package com.ktun.ailabapp.presentation.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +17,9 @@ import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonSize
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
 import com.ktun.ailabapp.presentation.ui.screens.bugreport.BugReportViewModel
 import com.ktun.ailabapp.ui.theme.AiLabTheme
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 
@@ -79,7 +78,7 @@ fun FeedbackDialog(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.BugReport,
+                            imageVector = ImageVector.vectorResource(id = R.drawable.ic_bug_report),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(28.dp)
@@ -93,7 +92,7 @@ fun FeedbackDialog(
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Kapat", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(ImageVector.vectorResource(id = R.drawable.ic_close), contentDescription = "Kapat", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 

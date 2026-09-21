@@ -57,9 +57,18 @@ class ProjectDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProjectDetailUiState())
     val uiState: StateFlow<ProjectDetailUiState> = _uiState.asStateFlow()
 
+    /**
+     * Paylaşılan ViewModel olduğu için aynı proje tekrar açıldığında mevcut içerik
+     * olduğu gibi kalır; veri arka planda sessizce güncellenir. Farklı bir proje
+     * açılırsa state sıfırlanır.
+     */
     fun loadProjectDetail(projectId: String) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            val shownProject = _uiState.value.project
+            if (shownProject != null && shownProject.id != projectId) {
+                _uiState.value = ProjectDetailUiState()
+            }
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             val currentUserId = preferencesManager.getUserId()
 
@@ -81,56 +90,49 @@ class ProjectDetailViewModel @Inject constructor(
                 is NetworkResult.Success -> {
                     projectResult.data?.let { project ->
                         val isCaptain = project.captains.any { it.userId == currentUserId }
-                        val canEdit = isAdmin
+                        val projectTasks = fetchProjectTasks(project.name)
 
-                        _uiState.value = _uiState.value.copy(
-                            project = project,
-                            isAdmin = isAdmin,
-                            isCaptain = isCaptain,
-                            canEdit = canEdit,
-                            isLoading = false
-                        )
-
-                        loadProjectTasks(projectId)
+                        // Proje ve görevler tek seferde yayınlanır; içerik iki parça halinde zıplamaz.
+                        _uiState.update { state ->
+                            val tasks = projectTasks ?: state.tasks
+                            state.copy(
+                                project = project.copy(taskStatistics = calculateStatistics(tasks, project.taskStatistics, projectTasks != null)),
+                                tasks = tasks,
+                                isAdmin = isAdmin,
+                                isCaptain = isCaptain,
+                                canEdit = isAdmin,
+                                isLoading = false
+                            )
+                        }
                     }
                 }
                 is NetworkResult.Error -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = projectResult.message)
+                    _uiState.update { it.copy(isLoading = false, errorMessage = projectResult.message) }
                 }
                 else -> {}
             }
         }
     }
 
-    private fun loadProjectTasks(projectId: String) {
-        viewModelScope.launch {
-            when (val result = taskRepository.getMyTasks(null)) {
-                is NetworkResult.Success -> {
-                    result.data?.let { allMyTasks ->
-                        val currentProjectName = _uiState.value.project?.name
-
-                        val projectTasks = if (currentProjectName != null) {
-                            allMyTasks.filter { task -> task.projectName == currentProjectName }
-                        } else {
-                            emptyList()
-                        }
-
-                        val total = projectTasks.size
-                        val todo = projectTasks.count { it.status == "Todo" }
-                        val inProgress = projectTasks.count { it.status == "InProgress" }
-                        val done = projectTasks.count { it.status == "Done" }
-
-                        val calculatedStats = TaskStatistics(total = total, todo = todo, inProgress = inProgress, done = done)
-
-                        _uiState.value.project?.let { project ->
-                            val updatedProject = project.copy(taskStatistics = calculatedStats)
-                            _uiState.value = _uiState.value.copy(project = updatedProject, tasks = projectTasks)
-                        }
-                    }
-                }
-                else -> {}
-            }
+    private suspend fun fetchProjectTasks(projectName: String): List<TaskResponse>? {
+        return when (val result = taskRepository.getMyTasks(null)) {
+            is NetworkResult.Success -> result.data?.filter { it.projectName == projectName }
+            else -> null
         }
+    }
+
+    private fun calculateStatistics(
+        tasks: List<TaskResponse>,
+        fallback: TaskStatistics,
+        fromTasks: Boolean
+    ): TaskStatistics {
+        if (!fromTasks) return fallback
+        return TaskStatistics(
+            total = tasks.size,
+            todo = tasks.count { it.status == "Todo" },
+            inProgress = tasks.count { it.status == "InProgress" },
+            done = tasks.count { it.status == "Done" }
+        )
     }
 
     fun loadTaskDetail(taskId: String) {

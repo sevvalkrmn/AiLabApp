@@ -8,6 +8,6 @@ import javax.inject.Inject
 class GetAllUsersUseCase @Inject constructor(
     private val repository: IUserRepository
 ) {
-    suspend operator fun invoke(pageNumber: Int = 1, pageSize: Int = 50): NetworkResult<List<User>> =
-        repository.getAllUsers(pageNumber, pageSize)
+    suspend operator fun invoke(): NetworkResult<List<User>> =
+        repository.getAllUsersAllPages()
 }

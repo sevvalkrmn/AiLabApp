@@ -17,16 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllProjectsScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToProjectDetail: (String) -> Unit,
+    onNavigateToManageProject: (String) -> Unit,
     viewModel: AllProjectsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // Yönetim ekranından dönünce (üye/proje değişmiş olabilir) liste sessizce yenilenir.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshSilently()
+        onPauseOrDispose {}
+    }
 
     Scaffold { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -79,7 +86,7 @@ fun AllProjectsScreen(
                     items(state.projects) { project ->
                         ProjectItem(
                             project = project,
-                            onClick = { onNavigateToProjectDetail(project.id) }
+                            onClick = { onNavigateToManageProject(project.id) }
                         )
                     }
                 }

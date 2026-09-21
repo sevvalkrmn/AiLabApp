@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminPanelScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.AllProjectsScreen
+import com.ktun.ailabapp.presentation.ui.screens.admin.manageproject.ManageProjectScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.CreateProjectScreen
 import com.ktun.ailabapp.presentation.ui.screens.login.LoginScreen
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementScreen
@@ -19,6 +20,7 @@ import com.ktun.ailabapp.presentation.ui.screens.home.HomeViewModel
 import com.ktun.ailabapp.presentation.ui.screens.profile.ProfileScreen
 import com.ktun.ailabapp.presentation.ui.screens.profile.ProfileViewModel
 import com.ktun.ailabapp.presentation.ui.screens.projects.ProjectDetailScreen
+import com.ktun.ailabapp.presentation.ui.screens.projects.ProjectDetailViewModel
 import com.ktun.ailabapp.presentation.ui.screens.projects.ProjectsScreen
 import com.ktun.ailabapp.presentation.ui.screens.projects.ProjectsViewModel
 import com.ktun.ailabapp.presentation.ui.screens.register.RegisterScreen
@@ -47,6 +49,7 @@ fun NavGraph(
     val sharedHomeViewModel: HomeViewModel = hiltViewModel()
     val sharedProjectsViewModel: ProjectsViewModel = hiltViewModel()
     val sharedProfileViewModel: ProfileViewModel = hiltViewModel()
+    val sharedProjectDetailViewModel: ProjectDetailViewModel = hiltViewModel()
 
     // Slide + fade animasyonları (ileri navigasyon)
     val slideEnter = { slideInHorizontally(tween(300)) { it } + fadeIn(tween(300)) }
@@ -159,7 +162,11 @@ fun NavGraph(
             arguments = listOf(navArgument("projectId") { type = NavType.StringType })
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getString("projectId") ?: ""
-            ProjectDetailScreen(projectId = projectId, onNavigateBack = { navController.popBackStack() })
+            ProjectDetailScreen(
+                projectId = projectId,
+                onNavigateBack = { navController.popBackStack() },
+                viewModel = sharedProjectDetailViewModel
+            )
         }
 
         composable(
@@ -225,8 +232,19 @@ fun NavGraph(
         ) {
             AllProjectsScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToProjectDetail = { projectId -> navController.navigate(Screen.ProjectDetail.createRoute(projectId)) }
+                onNavigateToManageProject = { projectId -> navController.navigate(Screen.ManageProject.createRoute(projectId)) }
             )
+        }
+
+        composable(
+            route = Screen.ManageProject.route,
+            arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
+        ) {
+            ManageProjectScreen(onNavigateBack = { navController.popBackStack() })
         }
 
         composable(

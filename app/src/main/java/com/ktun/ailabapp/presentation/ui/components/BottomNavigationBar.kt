@@ -6,18 +6,17 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ktun.ailabapp.ui.theme.AppCustomShapes
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @Composable
 fun BottomNavigationBar(
@@ -41,15 +40,18 @@ fun BottomNavigationBar(
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp
             ) {
+                // MD3 resmi navigasyon deseni: seçili sekme dolu (Filled),
+                // seçili olmayanlar çizgili (Outlined) ikon kullanır.
                 val items = listOf(
-                    NavItem(Icons.Default.Home, "Ana Sayfa", 0, { if (selectedItem != 0) onHomeClick() }),
-                    NavItem(Icons.Default.List, "Projeler", 1, { if (selectedItem != 1) onProjectsClick() }),
-                    NavItem(Icons.Filled.Notifications, "Duyurular", 2, onChatClick),
-                    NavItem(Icons.Default.Person, "Profil", 3, { if (selectedItem != 3) onProfileClick() })
+                    NavItem(ImageVector.vectorResource(id = R.drawable.ic_home_outline), ImageVector.vectorResource(id = R.drawable.ic_home_filled), "Ana Sayfa", 0, { if (selectedItem != 0) onHomeClick() }),
+                    NavItem(ImageVector.vectorResource(id = R.drawable.ic_folder_open), ImageVector.vectorResource(id = R.drawable.ic_folder_open_filled), "Projeler", 1, { if (selectedItem != 1) onProjectsClick() }),
+                    NavItem(ImageVector.vectorResource(id = R.drawable.ic_notifications_outline), ImageVector.vectorResource(id = R.drawable.ic_notifications_filled), "Duyurular", 2, onChatClick),
+                    NavItem(ImageVector.vectorResource(id = R.drawable.ic_person_outline), ImageVector.vectorResource(id = R.drawable.ic_person_filled), "Profil", 3, { if (selectedItem != 3) onProfileClick() })
                 )
 
                 items.forEach { item ->
                     val isSelected = selectedItem == item.index
+                    val icon = if (isSelected) item.filledIcon else item.outlinedIcon
                     val iconScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.2f else 1f,
                         animationSpec = spring(
@@ -59,7 +61,7 @@ fun BottomNavigationBar(
                         label = "iconScale"
                     )
                     val iconSize by animateDpAsState(
-                        targetValue = if (isSelected) 28.dp else 22.dp,
+                        targetValue = if (isSelected) 28.dp else 25.dp,
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessMedium
@@ -71,9 +73,11 @@ fun BottomNavigationBar(
                         selected = isSelected,
                         onClick = item.onClick,
                         icon = {
+                            // Gösterge dairesi/kutusu yok — sadece boyut (22dp→28dp)
+                            // ve outlined→filled ikon değişimiyle "seçili" hissi veriliyor.
                             if (item.index == 2) {
                                 BadgeIcon(
-                                    icon = item.icon,
+                                    icon = icon,
                                     contentDescription = item.label,
                                     badgeCount = unreadAnnouncementCount,
                                     tint = if (isSelected) MaterialTheme.colorScheme.onPrimary
@@ -84,7 +88,7 @@ fun BottomNavigationBar(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = item.icon,
+                                    imageVector = icon,
                                     contentDescription = item.label,
                                     modifier = Modifier
                                         .size(iconSize)
@@ -92,19 +96,13 @@ fun BottomNavigationBar(
                                 )
                             }
                         },
-                        label = {
-                            Text(
-                                item.label,
-                                fontSize = if (isSelected) 12.sp else 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
+                        label = null,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                             selectedTextColor = MaterialTheme.colorScheme.onPrimary,
                             unselectedIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
                             unselectedTextColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f),
-                            indicatorColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
+                            indicatorColor = Color.Transparent
                         )
                     )
                 }
@@ -114,7 +112,8 @@ fun BottomNavigationBar(
 }
 
 private data class NavItem(
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val outlinedIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    val filledIcon: androidx.compose.ui.graphics.vector.ImageVector,
     val label: String,
     val index: Int,
     val onClick: () -> Unit

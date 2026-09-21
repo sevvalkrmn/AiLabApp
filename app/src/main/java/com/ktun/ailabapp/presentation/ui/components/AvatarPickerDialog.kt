@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +25,8 @@ import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.ktun.ailabapp.R  // ✅ DOĞRU R IMPORT'U
 import com.ktun.ailabapp.ui.theme.AiLabTheme
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 
 @Composable
 fun AvatarPickerDialog(
@@ -68,7 +68,7 @@ fun AvatarPickerDialog(
 
                     IconButton(onClick = onDismiss) {
                         Icon(
-                            Icons.Default.Close,
+                            ImageVector.vectorResource(id = R.drawable.ic_close),
                             contentDescription = "Kapat",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )

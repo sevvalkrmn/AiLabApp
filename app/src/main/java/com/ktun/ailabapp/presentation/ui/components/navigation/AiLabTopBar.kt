@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +21,9 @@ import androidx.compose.ui.Modifier
 import com.ktun.ailabapp.ui.theme.AppCustomShapes
 import com.ktun.ailabapp.ui.theme.AppDimensions
 import com.ktun.ailabapp.ui.theme.AppSpacing
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @Composable
 fun AiLabTopBar(
@@ -49,7 +50,7 @@ fun AiLabTopBar(
             if (onBackClick != null) {
                 IconButton(onClick = onBackClick) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = ImageVector.vectorResource(id = R.drawable.ic_arrow_back),
                         contentDescription = "Geri",
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(AppDimensions.iconSizeLg),

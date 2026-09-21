@@ -9,13 +9,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
-import androidx.compose.material.icons.Icons // ✅ Import added
-import androidx.compose.material.icons.filled.Visibility // ✅ Import added
-import androidx.compose.material.icons.filled.VisibilityOff // ✅ Import added
 import androidx.compose.ui.text.input.VisualTransformation // ✅ Import added
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonSize
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @Composable
 fun UpdateEmailDialog(
@@ -40,7 +40,7 @@ fun UpdateEmailDialog(
                     trailingIcon = { // ✅ Eye Icon
                         IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
                             Icon(
-                                imageVector = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                imageVector = if (isPasswordVisible) ImageVector.vectorResource(id = R.drawable.ic_visibility) else ImageVector.vectorResource(id = R.drawable.ic_visibility_off),
                                 contentDescription = if (isPasswordVisible) "Gizle" else "Göster"
                             )
                         }

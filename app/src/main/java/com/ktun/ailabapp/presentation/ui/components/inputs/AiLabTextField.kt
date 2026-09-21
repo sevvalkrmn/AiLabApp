@@ -2,14 +2,10 @@ package com.ktun.ailabapp.presentation.ui.components.inputs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +23,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.ktun.ailabapp.ui.theme.AiLabTheme
 import com.ktun.ailabapp.ui.theme.AppDimensions
 import com.ktun.ailabapp.ui.theme.AppSpacing
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @Composable
 fun AiLabTextField(
@@ -66,7 +65,7 @@ fun AiLabTextField(
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible)
-                                Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                ImageVector.vectorResource(id = R.drawable.ic_visibility_off) else ImageVector.vectorResource(id = R.drawable.ic_visibility),
                             contentDescription = null,
                             modifier = Modifier.size(AppDimensions.iconSizeMd),
                         )
@@ -84,8 +83,7 @@ fun AiLabTextField(
             singleLine = maxLines == 1,
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier
-                .fillMaxWidth()
-                .height(AppDimensions.buttonHeightLarge),
+                .fillMaxWidth(),
             colors = if (AiLabTheme.isDark) {
                 // Açık temada MD3 varsayılanları (yukarıdaki else dalı) hiç
                 // değişmeden korunuyor. Koyu temada odak/imleç rengi primary

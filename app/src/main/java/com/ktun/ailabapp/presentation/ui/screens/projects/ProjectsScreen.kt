@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,6 +36,9 @@ import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementViewModel
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import com.ktun.ailabapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,7 +121,7 @@ fun ProjectsScreen(
                             item {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Icon(
-                                        Icons.Default.Warning,
+                                        ImageVector.vectorResource(id = R.drawable.ic_warning),
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(screenWidth * 0.15f)
@@ -150,7 +151,7 @@ fun ProjectsScreen(
                             item {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Icon(
-                                        Icons.Default.FolderOpen,
+                                        ImageVector.vectorResource(id = R.drawable.ic_folder_open),
                                         contentDescription = null,
                                         tint = AiLabTheme.headlineColor.copy(alpha = 0.5f),
                                         modifier = Modifier.size(screenWidth * 0.2f)
@@ -276,7 +277,7 @@ fun ProjectCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Default.CalendarToday,
+                        ImageVector.vectorResource(id = R.drawable.ic_calendar_today),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(screenWidth * 0.035f)
