@@ -34,8 +34,8 @@ android {
         applicationId = "com.ktun.ailabapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.2.2"
+        versionCode = 7
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"https://api.ailab.org.tr/\"")
@@ -54,6 +54,8 @@ android {
     }
 
     compileOptions {
+        // minSdk 24: java.time (API 26+) çağrıları Android 7.0/7.1'de çökmesin diye.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -99,7 +101,6 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.firebase.appdistribution.gradle)
     implementation(libs.firebase.storage.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -118,6 +119,9 @@ dependencies {
     implementation("com.google.firebase:firebase-auth-ktx")
     // Firebase Cloud Messaging (FCM)
     implementation("com.google.firebase:firebase-messaging-ktx")
+
+    // java.time desteği (minSdk 24 için)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // Coroutines support
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")

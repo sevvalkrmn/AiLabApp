@@ -271,6 +271,10 @@ class ProjectDetailViewModel @Inject constructor(
         _uiState.update { it.copy(showSendAnnouncementDialog = false, announcementMessage = null) }
     }
 
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
     fun clearAnnouncementMessage() {
         _uiState.update { it.copy(announcementMessage = null) }
     }

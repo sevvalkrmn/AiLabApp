@@ -17,6 +17,8 @@ import com.ktun.ailabapp.util.FirebaseStorageHelper
 import com.ktun.ailabapp.util.Logger
 import com.ktun.ailabapp.util.NetworkResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,6 +40,9 @@ class AuthRepository @Inject constructor(
     }
 
     @Volatile private var profileCache: CacheEntry<ProfileResponse>? = null
+    // Uygulama açılışında Home/Projeler/Profil ViewModel'leri aynı anda profil ister;
+    // kilit sayesinde yalnızca biri ağa gider, diğerleri önbellekten döner.
+    private val profileFetchLock = Mutex()
     @Volatile private var leaderboardCache: CacheEntry<List<LeaderboardUserResponse>>? = null
     @Volatile private var defaultAvatarsCache: CacheEntry<List<String>>? = null
 
@@ -253,24 +258,29 @@ class AuthRepository @Inject constructor(
     override suspend fun getProfile(): NetworkResult<ProfileResponse> = withContext(Dispatchers.IO) {
         profileCache?.let { if (it.isValid(PROFILE_TTL_MS)) return@withContext NetworkResult.Success(it.data) }
 
-        try {
-            val response = authApi.getProfile()
+        profileFetchLock.withLock {
+            // Kilidi beklerken başka bir çağrı önbelleği doldurmuş olabilir.
+            profileCache?.let { if (it.isValid(PROFILE_TTL_MS)) return@withContext NetworkResult.Success(it.data) }
 
-            when {
-                response.code() == 401 -> {
-                    NetworkResult.Error("Oturum süresi doldu")
+            try {
+                val response = authApi.getProfile()
+
+                when {
+                    response.code() == 401 -> {
+                        NetworkResult.Error("Oturum süresi doldu")
+                    }
+                    response.isSuccessful && response.body() != null -> {
+                        val profile = response.body()!!
+                        profileCache = CacheEntry(profile)
+                        NetworkResult.Success(profile)
+                    }
+                    else -> {
+                        NetworkResult.Error("Profil bilgileri alınamadı")
+                    }
                 }
-                response.isSuccessful && response.body() != null -> {
-                    val profile = response.body()!!
-                    profileCache = CacheEntry(profile)
-                    NetworkResult.Success(profile)
-                }
-                else -> {
-                    NetworkResult.Error("Profil bilgileri alınamadı")
-                }
+            } catch (e: Exception) {
+                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
             }
-        } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
         }
     }
 

@@ -52,6 +52,8 @@ fun ProjectDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isRefreshing by remember { mutableStateOf(false) }
+    // ViewModel paylaşımlı olduğu için önceki projenin verisi ilk karede görünmesin.
+    val currentProject = uiState.project?.takeIf { it.id == projectId }
 
     LaunchedEffect(projectId) {
         viewModel.loadProjectDetail(projectId)
@@ -68,7 +70,7 @@ fun ProjectDetailScreen(
         contentWindowInsets = WindowInsets.systemBars,
         floatingActionButton = {
             // Görev ekleme sadece kaptana açık; başlıktaki "+" ikonu yerine FAB.
-            if (uiState.isCaptain && uiState.project != null) {
+            if (uiState.isCaptain && currentProject != null) {
                 FloatingActionButton(
                     onClick = { viewModel.showCreateTaskDialog() },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -88,7 +90,7 @@ fun ProjectDetailScreen(
                 .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
             AiLabTopBar(
-                title = uiState.project?.name ?: "Proje Detayı",
+                title = currentProject?.name ?: "Proje Detayı",
                 onBackClick = onNavigateBack,
                 actions = {
                     if (uiState.isCaptain) {
@@ -103,7 +105,7 @@ fun ProjectDetailScreen(
                 }
             )
 
-            val project = uiState.project
+            val project = currentProject
             when {
                 uiState.isLoading && project == null -> {
                     Box(
@@ -114,7 +116,7 @@ fun ProjectDetailScreen(
                     }
                 }
 
-                uiState.errorMessage != null -> {
+                uiState.errorMessage != null && project == null -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -204,6 +206,16 @@ fun ProjectDetailScreen(
     }
 
     val context = LocalContext.current
+    // Sayfa yüklüyken oluşan hatalar (durum güncelleme, görev detayı vb.) sayfayı
+    // hata ekranıyla değiştirmez; kısa bir mesaj olarak gösterilir.
+    LaunchedEffect(uiState.errorMessage, uiState.project) {
+        val message = uiState.errorMessage
+        if (message != null && uiState.project != null) {
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+            viewModel.clearError()
+        }
+    }
+
     LaunchedEffect(uiState.announcementMessage) {
         uiState.announcementMessage?.let { message ->
             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()

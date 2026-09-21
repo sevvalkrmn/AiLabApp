@@ -79,7 +79,6 @@ class HomeViewModel @Inject constructor(
         launch { loadUserDataInternal() }
         launch { loadCurrentTasksInternal() }
         launch { loadLabStatsInternal() }
-        launch { loadLeaderboardInternal() }
     }
 
     fun loadTaskDetail(taskId: String) {
@@ -124,38 +123,6 @@ class HomeViewModel @Inject constructor(
             }
             is NetworkResult.Loading -> {}
         }
-    }
-
-    private suspend fun loadLeaderboardInternal() {
-        var backoffMs = 500L
-
-        repeat(3) { attempt ->
-            when (val result = authRepository.getLeaderboard()) {
-                is NetworkResult.Success -> {
-                    result.data?.let { leaderboard ->
-                        val topUsers = leaderboard.take(3).map { user ->
-                            TopUserItem(
-                                name = "${user.fullName} ${user.surname ?: ""}".trim(),
-                                score = user.totalScore,
-                                avatarUrl = user.profileImageUrl
-                            )
-                        }
-                        _uiState.value = _uiState.value.copy(topUsers = topUsers)
-                        return
-                    }
-                }
-                is NetworkResult.Error -> {
-                    Logger.e("Leaderboard hatasi (deneme ${attempt + 1}): ${result.message}", tag = "HomeViewModel")
-                    if (attempt < 2) {
-                        delay(backoffMs)
-                        backoffMs *= 2
-                    }
-                }
-                is NetworkResult.Loading -> {}
-            }
-        }
-
-        Logger.e("Leaderboard 3 denemede de yuklenemedi", tag = "HomeViewModel")
     }
 
     private suspend fun loadCurrentTasksInternal() {
