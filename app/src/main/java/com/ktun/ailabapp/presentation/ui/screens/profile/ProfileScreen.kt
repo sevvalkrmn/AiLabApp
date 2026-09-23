@@ -132,6 +132,7 @@ fun ProfileScreen(
                             showPhotoSourceDialog = false
                             galleryLauncher.launch("image/*")
                         },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(ImageVector.vectorResource(id = R.drawable.ic_photo_library), contentDescription = null)
@@ -144,6 +145,7 @@ fun ProfileScreen(
                             showPhotoSourceDialog = false
                             showAvatarPicker = true
                         },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(ImageVector.vectorResource(id = R.drawable.ic_person_outline), contentDescription = null)
