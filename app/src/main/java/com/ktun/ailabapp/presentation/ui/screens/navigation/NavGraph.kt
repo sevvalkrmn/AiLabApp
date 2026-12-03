@@ -8,6 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ktun.ailabapp.BuildConfig
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminPanelScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.AllProjectsScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.manageproject.ManageProjectScreen
@@ -93,25 +94,28 @@ fun NavGraph(
             )
         }
 
-        composable(
-            route = Screen.Register.route,
-            enterTransition = { fadeEnter() },
-            exitTransition = { fadeExit() },
-            popEnterTransition = { fadeEnter() },
-            popExitTransition = { fadeExit() }
-        ) {
-            RegisterScreen(
-                navController = navController,
-                onRegisterSuccess = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Register.route) { inclusive = true }
+        // Kayıt ekranı BuildConfig.REGISTRATION_ENABLED (app/build.gradle.kts) ile kapatılabilir.
+        if (BuildConfig.REGISTRATION_ENABLED) {
+            composable(
+                route = Screen.Register.route,
+                enterTransition = { fadeEnter() },
+                exitTransition = { fadeExit() },
+                popEnterTransition = { fadeEnter() },
+                popExitTransition = { fadeExit() }
+            ) {
+                RegisterScreen(
+                    navController = navController,
+                    onRegisterSuccess = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Register.route) { inclusive = true }
+                        }
+                        sharedHomeViewModel.refreshUserData()
+                        sharedProjectsViewModel.refreshProjects()
+                        sharedProfileViewModel.refreshProfile()
+                        sharedAnnouncementViewModel.loadAnnouncements()
                     }
-                    sharedHomeViewModel.refreshUserData()
-                    sharedProjectsViewModel.refreshProjects()
-                    sharedProfileViewModel.refreshProfile()
-                    sharedAnnouncementViewModel.loadAnnouncements()
-                }
-            )
+                )
+            }
         }
 
         // --- Tab Ekranları (anında geçiş — header stabil kalır, içerik StaggeredAnimatedItem ile gelir) ---

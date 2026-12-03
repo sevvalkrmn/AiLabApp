@@ -39,6 +39,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"https://api.ailab.org.tr/\"")
+        // Kayıt özelliği kapalı. Tekrar açmak için true yapın.
+        buildConfigField("boolean", "REGISTRATION_ENABLED", "false")
     }
 
     buildTypes {

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.ktun.ailabapp.BuildConfig
 import com.ktun.ailabapp.R
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
@@ -215,14 +216,16 @@ fun LoginScreen(
                 modifier = Modifier.padding(horizontal = AppSpacing.xxxl)
             )
 
-            Spacer(modifier = Modifier.height(AppSpacing.md))
+            if (BuildConfig.REGISTRATION_ENABLED) {
+                Spacer(modifier = Modifier.height(AppSpacing.md))
 
-            AiLabButton(
-                text = "Hesabın Yok Mu? Kaydol",
-                onClick = onNavigateToRegister,
-                variant = AiLabButtonVariant.Secondary,
-                modifier = Modifier.padding(horizontal = AppSpacing.xxxl)
-            )
+                AiLabButton(
+                    text = "Hesabın Yok Mu? Kaydol",
+                    onClick = onNavigateToRegister,
+                    variant = AiLabButtonVariant.Secondary,
+                    modifier = Modifier.padding(horizontal = AppSpacing.xxxl)
+                )
+            }
 
             Spacer(modifier = Modifier.weight(1f))
 
