@@ -1,6 +1,7 @@
 package com.ktun.ailabapp.data.repository
 
 import android.net.Uri
+import com.google.gson.Gson
 import com.ktun.ailabapp.data.local.datastore.PreferencesManager
 import com.ktun.ailabapp.data.remote.api.AuthApi
 import com.ktun.ailabapp.data.remote.dto.request.FirebaseLoginRequest
@@ -168,9 +169,15 @@ class AuthRepository @Inject constructor(
             val request = FirebaseLoginRequest(idToken = idToken)
             val response = authApi.loginFirebase(request)
 
+            // API-Contract.md §10: 202 Accepted ve 403 (Pending/Inactive) "giriş başarılı" değildir.
+            blockedLoginMessage(response.code(), response.body(), response)?.let { message ->
+                authManager.signOut()
+                return@withContext NetworkResult.Error(message)
+            }
+
             if (response.isSuccessful && response.body() != null) {
                 val authResponse = response.body()!!
-                
+
                 val userId = authResponse.actualUserId
                 if (userId.isBlank()) {
                     return@withContext NetworkResult.Error("Backend hatası: Kullanıcı ID eksik")
@@ -195,6 +202,34 @@ class AuthRepository @Inject constructor(
             }
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+        }
+    }
+
+    /**
+     * login-firebase yanıtı hesabın henüz kullanılamadığını söylüyorsa kullanıcıya gösterilecek
+     * mesajı döner, normal girişse null.
+     */
+    private fun blockedLoginMessage(
+        code: Int,
+        body: AuthResponse?,
+        response: retrofit2.Response<AuthResponse>
+    ): String? {
+        if (code != 202 && code != 403 && body?.requiresApproval != true) return null
+
+        val status = body?.status ?: if (!response.isSuccessful) {
+            try {
+                Gson().fromJson(response.errorBody()?.string(), AuthResponse::class.java)?.status
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+
+        return when {
+            code == 202 || body?.requiresApproval == true || status.equals("Pending", ignoreCase = true) ->
+                "Hesabınız admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz."
+            status.equals("Inactive", ignoreCase = true) ->
+                "Hesabınız devre dışı. Lütfen yönetici ile iletişime geçin."
+            else -> "Bu hesapla giriş yapma yetkiniz yok."
         }
     }
 
