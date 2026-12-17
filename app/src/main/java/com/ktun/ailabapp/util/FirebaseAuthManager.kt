@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.util
 
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.resume
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +44,30 @@ class FirebaseAuthManager @Inject constructor() {
 
     /** OkHttp interceptor için non-blocking token erişimi */
     fun getTokenSync(): String? = cachedToken
+
+    private val refreshLock = Any()
+
+    /**
+     * 401 sonrası token'ı zorla yeniler (API-Contract.md §3: getIdToken(forceRefresh=true)).
+     * Tek seferde yalnızca bir yenileme çalışır; paralel isteklerden biri token'ı yenilediyse
+     * diğerleri yeni token'ı kullanır. OkHttp iş parçacığından çağrılmalıdır (bloklar).
+     *
+     * @param failedToken 401 alan isteğin kullandığı token
+     * @return yeni token, yenilenemediyse null
+     */
+    fun refreshTokenBlocking(failedToken: String?): String? = synchronized(refreshLock) {
+        val current = cachedToken
+        if (!current.isNullOrEmpty() && current != failedToken) return current
+
+        val user = auth.currentUser ?: return null
+        return try {
+            val token = Tasks.await(user.getIdToken(true), 10, TimeUnit.SECONDS).token
+            if (!token.isNullOrEmpty()) cachedToken = token
+            token
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Firebase Auth hazır olana kadar bekler, ardından mevcut kullanıcıyı döner */
     suspend fun awaitCurrentUser(): FirebaseUser? = suspendCancellableCoroutine { cont ->

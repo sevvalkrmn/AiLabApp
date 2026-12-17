@@ -46,13 +46,28 @@ class AuthInterceptor @Inject constructor(
 
         val response = chain.proceed(newRequest)
 
-        // Sadece token varken 401 gelirse oturum süresi dolmuş demektir.
         // Token yoksa (login öncesi) 401 beklenen davranış, onSessionExpired tetiklenmemeli.
-        if (response.code == 401 && !token.isNullOrEmpty()) {
-            Logger.e("401 Unauthorized - Oturum süresi doldu: ${originalRequest.url}", tag = "AuthInterceptor")
+        if (response.code != 401 || token.isNullOrEmpty()) return response
+
+        // Token süresi dolmuş olabilir: Firebase token'ını zorla yenileyip isteği bir kez tekrarla.
+        val refreshedToken = authManager.refreshTokenBlocking(token)
+        if (!refreshedToken.isNullOrEmpty()) {
+            response.close()
+            val retryRequest = originalRequest.newBuilder()
+                .header(ApiConfig.HEADER_AUTHORIZATION, "Bearer $refreshedToken")
+                .header(ApiConfig.HEADER_CONTENT_TYPE, ApiConfig.CONTENT_TYPE_JSON)
+                .build()
+            val retryResponse = chain.proceed(retryRequest)
+            if (retryResponse.code != 401) return retryResponse
+
+            Logger.e("401 Unauthorized - Yenilenen token ile de reddedildi: ${originalRequest.url}", tag = "AuthInterceptor")
             sessionManager.onSessionExpired()
+            return retryResponse
         }
 
+        // Yenilenemedi: oturum gerçekten bitmiş
+        Logger.e("401 Unauthorized - Oturum süresi doldu: ${originalRequest.url}", tag = "AuthInterceptor")
+        sessionManager.onSessionExpired()
         return response
     }
 }
