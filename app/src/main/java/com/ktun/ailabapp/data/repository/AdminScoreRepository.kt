@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.AdminScoreApi
 import com.ktun.ailabapp.data.remote.dto.request.AdjustScoreRequest
 import com.ktun.ailabapp.data.remote.dto.response.PendingTaskResponse
@@ -28,7 +29,7 @@ class AdminScoreRepository @Inject constructor(
                 else -> NetworkResult.Error("Görevler yüklenemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -44,7 +45,7 @@ class AdminScoreRepository @Inject constructor(
                 else -> NetworkResult.Error("Puan atanamadı: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -62,7 +63,7 @@ class AdminScoreRepository @Inject constructor(
                     else -> NetworkResult.Error("Puan güncellenemedi: ${response.code()}")
                 }
             } catch (e: Exception) {
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 }

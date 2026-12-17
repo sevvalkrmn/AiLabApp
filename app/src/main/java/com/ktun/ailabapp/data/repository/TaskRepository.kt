@@ -1,5 +1,7 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.serverMessageOrNull
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.TaskApi
 import com.ktun.ailabapp.data.remote.dto.request.CreateTaskRequest
 import com.ktun.ailabapp.data.remote.dto.request.UpdateTaskStatusRequest
@@ -77,7 +79,7 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Success(tasks)
             } catch (e: Exception) {
                 Logger.e( "Görevler Exception", e)
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 
@@ -114,7 +116,7 @@ class TaskRepository @Inject constructor(
                 }
             } catch (e: Exception) {
                 Logger.e( "My Tasks Exception", e)
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 
@@ -127,7 +129,7 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Error("Görev detayı alınamadı")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -158,10 +160,10 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Success(response.body()!!)
             } else {
                 val errorBody = response.errorBody()?.string()
-                NetworkResult.Error("Görev oluşturulamadı: $errorBody")
+                NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Görev oluşturulamadı (${response.code()})")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -174,10 +176,10 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Success(Unit)
             } else {
                 val errorBody = response.errorBody()?.string()
-                NetworkResult.Error("Görev silinemedi: $errorBody")
+                NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Görev silinemedi (${response.code()})")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -227,7 +229,7 @@ class TaskRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "Durum güncelleme exception", e)
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -242,7 +244,7 @@ class TaskRepository @Inject constructor(
                     NetworkResult.Error("Görev geçmişi yüklenemedi: ${response.code()}")
                 }
             } catch (e: Exception) {
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 }

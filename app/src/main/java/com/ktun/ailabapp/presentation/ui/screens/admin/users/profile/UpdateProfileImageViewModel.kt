@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.users.profile
 
+import com.ktun.ailabapp.util.toUserMessage
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -83,7 +84,7 @@ class UpdateProfileImageViewModel @Inject constructor(
                 val downloadUrl = uploadResult.getOrNull()!!
                 updateProfileImage(userId, downloadUrl)
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.toUserMessage("Fotoğraf güncellenemedi")) }
             }
         }
     }

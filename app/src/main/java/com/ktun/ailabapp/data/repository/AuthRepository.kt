@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import android.net.Uri
 import com.google.gson.Gson
 import com.ktun.ailabapp.data.local.datastore.PreferencesManager
@@ -107,7 +108,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error(errorMessage)
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -128,7 +129,7 @@ class AuthRepository @Inject constructor(
 
             completeRegistration(idToken, fullName, surname, username, email, schoolNumber, phone)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -201,7 +202,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Giriş başarısız: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -251,7 +252,7 @@ class AuthRepository @Inject constructor(
 
             NetworkResult.Success(Unit)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -299,7 +300,7 @@ class AuthRepository @Inject constructor(
 
             NetworkResult.Success(Unit)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen bir hata oluştu")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -315,7 +316,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Telefon güncelleme hatası: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -343,7 +344,7 @@ class AuthRepository @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
     }
@@ -370,7 +371,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Profil fotoğrafı güncellenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -386,7 +387,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Avatar seçimi başarısız")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -403,7 +404,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Avatarlar yüklenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -420,7 +421,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Leaderboard yüklenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

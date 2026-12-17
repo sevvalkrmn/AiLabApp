@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.ElectricityApi
 import com.ktun.ailabapp.data.remote.dto.request.ElectricityControlRequest
 import com.ktun.ailabapp.data.remote.dto.response.ElectricityControlResponse
@@ -41,7 +42,7 @@ class ElectricityRepository @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
-                NetworkResult.Error("Bağlantı hatası: ${e.message}")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 }

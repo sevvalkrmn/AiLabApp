@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.RfidApi
 import com.ktun.ailabapp.data.remote.dto.request.RfidRegisterRequest
 import com.ktun.ailabapp.domain.repository.IRfidRepository
@@ -37,7 +38,7 @@ class RfidRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e("RFID bağlantı hatası: ${e.message}", throwable = e, tag = "RfidRepository")
-            NetworkResult.Error("Bağlantı Hatası: ${e.message}")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -51,7 +52,7 @@ class RfidRepository @Inject constructor(
                 NetworkResult.Error("Status alınamadı: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error("Bağlantı hatası: ${e.message}")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

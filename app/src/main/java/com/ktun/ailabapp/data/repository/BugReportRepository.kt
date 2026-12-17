@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.BugReportApi
 import com.ktun.ailabapp.data.remote.dto.request.CreateBugReportRequest
 import com.ktun.ailabapp.domain.repository.IBugReportRepository
@@ -36,7 +37,7 @@ class BugReportRepository @Inject constructor(
                 else -> NetworkResult.Error("Hata bildirimi gönderilemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

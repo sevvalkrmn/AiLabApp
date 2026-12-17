@@ -2,6 +2,9 @@
 
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.serverMessageOrNull
+import com.ktun.ailabapp.util.httpStatusMessage
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.model.UserProject
 import com.ktun.ailabapp.data.remote.api.ProjectApi
 import com.ktun.ailabapp.data.remote.dto.request.AddMemberRequest
@@ -82,7 +85,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -139,7 +142,7 @@ class ProjectRepository @Inject constructor(
                 else -> NetworkResult.Error("Projeler yüklenemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -177,7 +180,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -216,7 +219,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -260,7 +263,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -298,10 +301,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -324,7 +327,7 @@ class ProjectRepository @Inject constructor(
                     Logger.e( "Add Member 400 Error Body: $errorBody")
                     
                     if (!errorBody.isNullOrEmpty()) {
-                        NetworkResult.Error("Ekleme başarısız (400): $errorBody")
+                        NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Ekleme başarısız veya geçersiz istek (400)")
                     } else {
                         NetworkResult.Error("İşlem başarısız veya geçersiz istek (400)")
                     }
@@ -343,10 +346,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -374,7 +377,7 @@ class ProjectRepository @Inject constructor(
                     if (!errorBody.isNullOrEmpty()) {
                         // Eğer backend düz metin veya JSON içinde mesaj dönüyorsa onu kullanabiliriz.
                         // Basitçe errorBody'i döndürelim (veya JSON parse edilebilir)
-                        NetworkResult.Error("İşlem başarısız: $errorBody") 
+                        NetworkResult.Error(serverMessageOrNull(errorBody) ?: "İşlem başarısız (400)")
                     } else {
                         NetworkResult.Error("Kullanıcı projeden çıkarılamadı (400)")
                     }
@@ -392,10 +395,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -427,10 +430,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -452,11 +455,11 @@ class ProjectRepository @Inject constructor(
                 }
                 else -> {
                     val errorBody = response.errorBody()?.string()
-                    NetworkResult.Error("Kaptan değişimi başarısız: ${response.code()} $errorBody")
+                    NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Kaptan değişimi başarısız (${response.code()})")
                 }
             }
         } catch (e: Exception) {
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 }
