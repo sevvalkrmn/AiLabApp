@@ -155,11 +155,12 @@ class FirebaseAuthManager @Inject constructor() {
         }
     }
 
-    // Update Email
-    suspend fun updateEmail(newEmail: String): Result<Unit> {
+    // Update Email: yeni adrese doğrulama e-postası gönderir. E-posta, kullanıcı
+    // bağlantıya tıklayana kadar değişmez.
+    suspend fun verifyBeforeUpdateEmail(newEmail: String): Result<Unit> {
         return try {
             val user = auth.currentUser ?: return Result.failure(Exception("Kullanıcı oturumu yok"))
-            user.updateEmail(newEmail).await()
+            user.verifyBeforeUpdateEmail(newEmail).await()
             Result.success(Unit)
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("Update: Bu e-posta adresi zaten kullanımda"))

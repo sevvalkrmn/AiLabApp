@@ -168,7 +168,7 @@ fun ProfileScreen(
             onConfirm = { password, newEmail ->
                 showUpdateEmailDialog = false
                 viewModel.updateEmail(password, newEmail) {
-                    Toast.makeText(context, "E-posta başarıyla güncellendi", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Yeni adresinize doğrulama e-postası gönderildi. Bağlantıya tıklayınca e-postanız güncellenecek.", Toast.LENGTH_LONG).show()
                 }
             }
         )

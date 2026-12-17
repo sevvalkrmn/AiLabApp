@@ -198,24 +198,36 @@ class AuthRepository @Inject constructor(
                 return@withContext NetworkResult.Error(reauthResult.exceptionOrNull()?.message ?: "Kimlik doğrulama başarısız")
             }
 
-            // 2. Firebase Update
-            val firebaseUpdateResult = authManager.updateEmail(newEmail)
-            if (firebaseUpdateResult.isFailure) {
-                return@withContext NetworkResult.Error(firebaseUpdateResult.exceptionOrNull()?.message ?: "Firebase güncelleme hatası")
+            // 2. Yeni adrese doğrulama e-postası gönder. Firebase e-postayı, kullanıcı
+            // bağlantıya tıklayana kadar değiştirmez; backend senkronu bu yüzden burada
+            // yapılmaz, profil yüklenirken syncEmailWithFirebase ile yapılır.
+            val verifyResult = authManager.verifyBeforeUpdateEmail(newEmail)
+            if (verifyResult.isFailure) {
+                return@withContext NetworkResult.Error(verifyResult.exceptionOrNull()?.message ?: "Doğrulama e-postası gönderilemedi")
             }
 
-            // 3. Backend Sync
-            val request = UpdateEmailRequest(newEmail = newEmail)
-            val response = authApi.updateEmail(request)
-
-            if (response.isSuccessful) {
-                profileCache = null
-                NetworkResult.Success(Unit)
-            } else {
-                NetworkResult.Error("Backend senkronizasyon hatası: ${response.code()}")
-            }
+            NetworkResult.Success(Unit)
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+        }
+    }
+
+    // Kullanıcı yeni adresini doğruladıysa Firebase'deki e-posta değişmiştir; backend'i
+    // (PUT /api/profile/update-email) buna eşitle. Aynı adres için yalnızca bir kez denenir.
+    @Volatile private var emailSyncAttemptedFor: String? = null
+
+    private suspend fun syncEmailWithFirebase(profile: ProfileResponse): ProfileResponse {
+        val firebaseEmail = authManager.currentUser?.email?.takeIf { it.isNotBlank() } ?: return profile
+        if (firebaseEmail.equals(profile.email, ignoreCase = true)) return profile
+        if (firebaseEmail == emailSyncAttemptedFor) return profile
+        emailSyncAttemptedFor = firebaseEmail
+
+        return try {
+            val response = authApi.updateEmail(UpdateEmailRequest(newEmail = firebaseEmail))
+            if (response.isSuccessful) profile.copy(email = firebaseEmail) else profile
+        } catch (e: Exception) {
+            Logger.e("E-posta senkronizasyonu başarısız", e, "AuthRepository")
+            profile
         }
     }
 
@@ -270,7 +282,7 @@ class AuthRepository @Inject constructor(
                         NetworkResult.Error("Oturum süresi doldu")
                     }
                     response.isSuccessful && response.body() != null -> {
-                        val profile = response.body()!!
+                        val profile = syncEmailWithFirebase(response.body()!!)
                         profileCache = CacheEntry(profile)
                         NetworkResult.Success(profile)
                     }
