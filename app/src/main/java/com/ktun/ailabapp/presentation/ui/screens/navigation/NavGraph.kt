@@ -1,8 +1,18 @@
 package com.ktun.ailabapp.presentation.ui.screens.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -209,12 +219,10 @@ fun NavGraph(
             )
         }
 
-        composable(
-            route = Screen.AdminPanel.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.AdminPanel.route
         ) {
             AdminPanelScreen(
                 onNavigateBack = { navController.popBackStack() },
@@ -227,12 +235,10 @@ fun NavGraph(
             )
         }
 
-        composable(
-            route = Screen.AllProjects.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.AllProjects.route
         ) {
             AllProjectsScreen(
                 onNavigateBack = { navController.popBackStack() },
@@ -240,23 +246,19 @@ fun NavGraph(
             )
         }
 
-        composable(
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
             route = Screen.ManageProject.route,
-            arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+            arguments = listOf(navArgument("projectId") { type = NavType.StringType })
         ) {
             ManageProjectScreen(onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
-            route = Screen.UsersList.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.UsersList.route
         ) {
             UsersListScreen(
                 onNavigateBack = { navController.popBackStack() },
@@ -267,82 +269,119 @@ fun NavGraph(
             )
         }
 
-        composable(
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
             route = Screen.SendAnnouncement.route,
-            arguments = listOf(navArgument("userId") { type = NavType.StringType }, navArgument("userName") { type = NavType.StringType }),
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+            arguments = listOf(navArgument("userId") { type = NavType.StringType }, navArgument("userName") { type = NavType.StringType })
         ) { backStackEntry ->
             val userId = backStackEntry.arguments?.getString("userId") ?: ""
             val userName = backStackEntry.arguments?.getString("userName") ?: ""
             SendAnnouncementScreen(userId = userId, userName = userName, onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
             route = Screen.ManageRoles.route,
-            arguments = listOf(navArgument("userId") { type = NavType.StringType }),
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+            arguments = listOf(navArgument("userId") { type = NavType.StringType })
         ) { backStackEntry ->
             val userId = backStackEntry.arguments?.getString("userId") ?: ""
             ManageRolesScreen(userId = userId, onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
             route = Screen.TaskHistory.route,
-            arguments = listOf(navArgument("userId") { type = NavType.StringType }, navArgument("userName") { type = NavType.StringType }),
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+            arguments = listOf(navArgument("userId") { type = NavType.StringType }, navArgument("userName") { type = NavType.StringType })
         ) { backStackEntry ->
             val userId = backStackEntry.arguments?.getString("userId") ?: ""
             val userName = backStackEntry.arguments?.getString("userName") ?: ""
             TaskHistoryScreen(userId = userId, userName = userName, onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
-            route = Screen.CreateProject.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.CreateProject.route
         ) {
             CreateProjectScreen(onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
-            route = Screen.LabPeople.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.LabPeople.route
         ) {
             LabPeopleScreen(onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
-            route = Screen.PendingTasks.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.PendingTasks.route
         ) {
             PendingTasksScreen(onNavigateBack = { navController.popBackStack() })
         }
 
-        composable(
-            route = Screen.SendGlobalAnnouncement.route,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None }
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.SendGlobalAnnouncement.route
         ) {
             SendGlobalAnnouncementScreen(onNavigateBack = { navController.popBackStack() })
         }
+    }
+}
+
+/**
+ * Yalnızca "Admin" rolü olan kullanıcıların açabildiği rota. Rol bilgisi henüz
+ * yüklenmediyse yükleme göstergesi çıkar; Admin değilse bir önceki ekrana (yoksa
+ * ana sayfaya) dönülür. Sunucu zaten yetkiyi zorunlu kılar, bu istemci tarafı ek korumadır.
+ */
+private fun NavGraphBuilder.adminComposable(
+    navController: NavHostController,
+    profileViewModel: ProfileViewModel,
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit
+) {
+    composable(
+        route = route,
+        arguments = arguments,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }
+    ) { backStackEntry ->
+        AdminOnly(
+            profileViewModel = profileViewModel,
+            onDenied = {
+                if (!navController.popBackStack()) {
+                    navController.navigate(Screen.Home.route)
+                }
+            }
+        ) {
+            content(backStackEntry)
+        }
+    }
+}
+
+@Composable
+private fun AdminOnly(
+    profileViewModel: ProfileViewModel,
+    onDenied: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val uiState by profileViewModel.uiState.collectAsState()
+
+    when {
+        // Admin olduğu bir kez belirlendiyse, sonraki profil yenilemelerinde ekran sıfırlanmasın.
+        uiState.isAdmin -> content()
+        uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        else -> LaunchedEffect(Unit) { onDenied() }
     }
 }
