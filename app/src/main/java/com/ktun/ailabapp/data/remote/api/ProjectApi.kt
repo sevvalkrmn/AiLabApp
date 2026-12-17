@@ -23,7 +23,7 @@ interface ProjectApi {
      */
     @GET("api/projects/my-projects")
     suspend fun getMyProjects(
-        @Query("role") role: String? = null  // "Captain" veya "Member" filtresi
+        @Query("roleFilter") roleFilter: String? = null  // "Captain" veya "Member" filtresi
     ): Response<List<MyProjectsResponse>>
 
     // ✅ YENİ: Sistemdeki TÜM projeleri listele (Sadece Admin)

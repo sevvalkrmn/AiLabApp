@@ -11,7 +11,12 @@ data class UpdateProjectRequest(
     val name: String?,
 
     @SerializedName("description")
-    val description: String?
+    val description: String?,
+    // Yalnızca Admin: sorumlu atama / kaldırma (ikisi birlikte gönderilemez)
+    @SerializedName("responsible")
+    val responsible: String? = null,
+    @SerializedName("clearResponsible")
+    val clearResponsible: Boolean? = null
 )
 
 /**

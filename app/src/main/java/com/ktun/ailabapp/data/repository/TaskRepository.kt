@@ -23,6 +23,8 @@ class TaskRepository @Inject constructor(
 
     private companion object {
         const val MY_TASKS_TTL_MS = 2 * 60 * 1000L
+        const val PROJECT_TASKS_PAGE_SIZE = 100 // sözleşme: en çok 100
+        const val MAX_TASK_PAGES = 20
     }
 
     private val myTasksCache = ConcurrentHashMap<String, CacheEntry<List<TaskResponse>>>()
@@ -39,32 +41,40 @@ class TaskRepository @Inject constructor(
             try {
                 Logger.d( "Proje görevleri çekiliyor: $projectId")
 
-                val response = taskApi.getProjectTasks(projectId)
+                // Sözleşme: sayfalı liste (varsayılan 20, en çok 100). Tüm sayfaları topla.
+                val tasks = mutableListOf<TaskResponse>()
+                var page = 1
 
-                if (response.isSuccessful && response.body() != null) {
-                    val paginatedResponse = response.body()!!
-                    val tasks = paginatedResponse.items
+                while (page <= MAX_TASK_PAGES) {
+                    val response = taskApi.getProjectTasks(projectId, page, PROJECT_TASKS_PAGE_SIZE)
+                    val body = response.body()
 
-                    Logger.d( "Görev sayısı: ${tasks.size}")
+                    if (!response.isSuccessful || body == null) {
+                        val errorBody = response.errorBody()?.string()
 
-                    NetworkResult.Success(tasks)
-                } else {
-                    val errorBody = response.errorBody()?.string()
+                        Logger.e( """
+                            Görevler Error:
+                            Code: ${response.code()}
+                            Error: $errorBody
+                        """.trimIndent())
 
-                    Logger.e( """
-                        Görevler Error:
-                        Code: ${response.code()}
-                        Error: $errorBody
-                    """.trimIndent())
-
-                    val errorMessage = when (response.code()) {
-                        401 -> "Oturum süresi dolmuş."
-                        403 -> "Bu projenin görevlerini görüntüleme yetkiniz yok."
-                        404 -> "Proje bulunamadı."
-                        else -> "Görevler yüklenemedi."
+                        val errorMessage = when (response.code()) {
+                            401 -> "Oturum süresi dolmuş."
+                            403 -> "Bu projenin görevlerini görüntüleme yetkiniz yok."
+                            404 -> "Proje bulunamadı."
+                            else -> "Görevler yüklenemedi."
+                        }
+                        return@withContext NetworkResult.Error(errorMessage)
                     }
-                    NetworkResult.Error(errorMessage)
+
+                    tasks += body.items
+                    if (!body.hasNext || body.items.isEmpty()) break
+                    page++
                 }
+
+                Logger.d( "Görev sayısı: ${tasks.size}")
+
+                NetworkResult.Success(tasks)
             } catch (e: Exception) {
                 Logger.e( "Görevler Exception", e)
                 NetworkResult.Error(e.message ?: "Bilinmeyen hata")
@@ -128,6 +138,10 @@ class TaskRepository @Inject constructor(
         assigneeId: String?,
         dueDate: String?
     ): NetworkResult<TaskResponse> = withContext(Dispatchers.IO) {
+        // Sözleşme: assigneeId zorunlu
+        if (assigneeId.isNullOrBlank()) {
+            return@withContext NetworkResult.Error("Görev için bir kişi seçilmelidir.")
+        }
         try {
             val request = CreateTaskRequest(
                 title = title,
