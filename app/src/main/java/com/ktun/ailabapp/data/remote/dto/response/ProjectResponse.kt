@@ -40,6 +40,7 @@ data class MyProjectsResponse(
     @SerializedName("responsibleName")
     val responsibleName: String? = null,
 
+    // Sunucu döndürmez: ProjectRepository.getMyProjects, roleFilter=Captain çağrısıyla doldurur
     @SerializedName("userRole")
     val userRole: String? = null
 
@@ -187,7 +188,7 @@ fun ProjectDetailResponse.toUserProject(userId: String): UserProject {
 
 /**
  * MyProjectsResponse → UserProject mapping
- * Backend zaten userRole döndürüyor
+ * userRole sunucudan gelmez, ProjectRepository doldurur
  */
 fun MyProjectsResponse.toUserProject(): UserProject {
     return UserProject(

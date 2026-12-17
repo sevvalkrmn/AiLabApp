@@ -65,7 +65,7 @@ class ProjectRepository @Inject constructor(
                     NetworkResult.Error("Oturum süresi doldu")
                 }
                 response.isSuccessful && response.body() != null -> {
-                    val projects = response.body()!!
+                    val projects = withUserRoles(response.body()!!, roleFilter)
                     myProjectsCache[cacheKey] = CacheEntry(projects)
                     Logger.d( "✅ Loaded ${projects.size} projects")
                     NetworkResult.Success(projects)
@@ -83,6 +83,37 @@ class ProjectRepository @Inject constructor(
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
             return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+        }
+    }
+
+    /**
+     * Backend'in ProjectListDto'sunda userRole yok (yalnızca captainNames). Kullanıcının rolü şöyle bulunur:
+     * my-projects?roleFilter=Captain ile dönen proje id'leri "Captain", diğerleri "Member".
+     * Kaptan listesi alınamazsa userRole boş bırakılır (ekran isim eşleştirmesine döner).
+     */
+    private suspend fun withUserRoles(
+        projects: List<MyProjectsResponse>,
+        roleFilter: String?
+    ): List<MyProjectsResponse> {
+        val captainIds: Set<String> = when (roleFilter) {
+            "Captain" -> projects.map { it.id }.toSet()
+            "Member" -> emptySet()
+            else -> fetchCaptainProjectIds() ?: return projects
+        }
+        return projects.map { it.copy(userRole = if (it.id in captainIds) "Captain" else "Member") }
+    }
+
+    private suspend fun fetchCaptainProjectIds(): Set<String>? {
+        return try {
+            val response = projectApi.getMyProjects("Captain")
+            if (response.isSuccessful) {
+                response.body().orEmpty().map { it.id }.toSet()
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Logger.e("Kaptan projeleri alınamadı: ${e.message}", e)
+            null
         }
     }
 
