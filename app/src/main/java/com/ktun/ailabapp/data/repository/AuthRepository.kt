@@ -132,12 +132,20 @@ class AuthRepository @Inject constructor(
     }
 
     override suspend fun logout() {
+        // Sunucu çağrıları token hâlâ geçerliyken yapılmalı: önce FCM token'ı sil,
+        // sonra sunucu logout, en son Firebase signOut. Biri hata verse de diğerleri çalışır.
         try {
             notificationRepository.unregisterFcmToken()
-            authManager.signOut()
+        } catch (e: Exception) {
+            Logger.e("Çıkışta FCM token silinemedi", e, "AuthRepository")
+        }
+        try {
             authApi.logout()
         } catch (e: Exception) {
-            // Ignore
+            Logger.e("Çıkışta sunucu logout başarısız", e, "AuthRepository")
+        }
+        try {
+            authManager.signOut()
         } finally {
             clearCache()
             projectRepository.clearCache()
