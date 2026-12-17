@@ -17,5 +17,9 @@ object ApiConfig {
     // Headers
     const val HEADER_AUTHORIZATION = "Authorization"
     const val HEADER_CONTENT_TYPE = "Content-Type"
+
+    // Bu başlığı taşıyan isteğin 401'i oturum süresi dolmuş sayılmaz (yenileme / çıkış tetiklenmez).
+    // AuthInterceptor sunucuya göndermeden önce başlığı siler.
+    const val HEADER_SILENT_401 = "X-No-Session-Expiry"
     const val CONTENT_TYPE_JSON = "application/json"
 }

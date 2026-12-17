@@ -260,10 +260,19 @@ class AuthRepository @Inject constructor(
     @Volatile private var emailSyncAttemptedFor: String? = null
 
     private suspend fun syncEmailWithFirebase(profile: ProfileResponse): ProfileResponse {
-        val firebaseEmail = authManager.currentUser?.email?.takeIf { it.isNotBlank() } ?: return profile
+        // Önce Firebase kullanıcısını tazele: doğrulama bağlantısına tıklandıysa e-posta ancak
+        // reload() sonrası değişmiş görünür.
+        val user = authManager.reloadCurrentUser() ?: return profile
+        val firebaseEmail = user.email?.takeIf { it.isNotBlank() } ?: return profile
         if (firebaseEmail.equals(profile.email, ignoreCase = true)) return profile
+        // Backend, Firebase'de doğrulanmamış e-postayı 401 ile reddeder: hiç denemeden geç.
+        if (!user.isEmailVerified) return profile
+        // Aynı adres için süreç başına tek deneme: başarısız olursa her profil yüklemesinde tekrarlama.
         if (firebaseEmail == emailSyncAttemptedFor) return profile
         emailSyncAttemptedFor = firebaseEmail
+
+        // Backend e-postayı token'daki claim'lerden doğrular; eski token'da yeni adres yoktur.
+        authManager.forceRefreshIdToken()
 
         return try {
             val response = authApi.updateEmail(UpdateEmailRequest(newEmail = firebaseEmail))

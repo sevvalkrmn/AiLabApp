@@ -15,6 +15,7 @@ import com.ktun.ailabapp.data.remote.dto.response.ProfileResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.PUT
 
@@ -47,6 +48,7 @@ interface AuthApi {
         @Body request: UpdateProfileImageRequest
     ): Response<ProfileResponse>
 
+    @Headers("X-No-Session-Expiry: true")
     @PUT("api/profile/update-email")
     suspend fun updateEmail(@Body request: UpdateEmailRequest): Response<Unit>
 
