@@ -10,7 +10,7 @@ sealed class Screen(val route: String) {
     object Home : Screen("home") {
         const val routeWithArgs = "home?taskId={taskId}"
         fun createRoute(taskId: String? = null): String {
-            return if (taskId != null) "home?taskId=$taskId" else "home"
+            return if (taskId != null) "home?taskId=${Uri.encode(taskId)}" else "home"
         }
     }
     object Projects : Screen("projects")
