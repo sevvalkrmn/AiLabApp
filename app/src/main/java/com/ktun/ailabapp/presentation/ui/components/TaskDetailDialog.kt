@@ -172,6 +172,7 @@ fun getStatusText(status: String): String {
         "Todo" -> "Yapilacak"
         "InProgress" -> "Devam Ediyor"
         "Done" -> "Tamamlandi"
+        "Cancelled" -> "Iptal Edildi"
         else -> status
     }
 }

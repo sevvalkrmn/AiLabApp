@@ -11,6 +11,7 @@ import com.ktun.ailabapp.data.remote.dto.response.MyProjectsResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectMember
 import com.ktun.ailabapp.data.remote.dto.response.toUserProject
+import com.ktun.ailabapp.data.remote.dto.response.withTaskStatistics
 import com.ktun.ailabapp.domain.repository.IProjectRepository
 import com.ktun.ailabapp.util.CacheEntry
 import com.ktun.ailabapp.util.Logger
@@ -172,7 +173,7 @@ class ProjectRepository @Inject constructor(
                     NetworkResult.Error("Proje bulunamadı")
                 }
                 response.isSuccessful && response.body() != null -> {
-                    val project = response.body()!!
+                    val project = response.body()!!.withTaskStatistics()
                     projectDetailCache[projectId] = CacheEntry(project)
                     Logger.d( "✅ Loaded project: ${project.name}")
                     NetworkResult.Success(project)

@@ -312,7 +312,7 @@ class ProjectDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val projectId = _uiState.value.project?.id ?: return@launch
 
-            val hasIncompleteTasks = _uiState.value.tasks.any { it.status != "Done" }
+            val hasIncompleteTasks = _uiState.value.tasks.any { it.status != "Done" && it.status != "Cancelled" }
             if (hasIncompleteTasks) {
                 _uiState.update {
                     it.copy(

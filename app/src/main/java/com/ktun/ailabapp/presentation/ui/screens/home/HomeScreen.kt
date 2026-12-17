@@ -375,6 +375,7 @@ fun CurrentTasksCard(
                                 "InProgress" -> "Devam Ediyor"
                                 "Done" -> "Tamamlandı"
                                 "Todo" -> "Yapılacak"
+                                "Cancelled" -> "İptal Edildi"
                                 else -> task.status
                             },
                             statusColor = when (task.status) {
