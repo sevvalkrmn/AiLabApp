@@ -57,3 +57,15 @@ data class AuthResponse(
     val actualUserId: String
         get() = userId ?: id ?: ""
 }
+
+// GET /api/auth/me
+data class CurrentUserResponse(
+    @SerializedName("id")
+    val id: String = "",
+
+    @SerializedName("userName")
+    val userName: String? = null,
+
+    @SerializedName("email")
+    val email: String? = null
+)
