@@ -25,6 +25,7 @@ import com.ktun.ailabapp.presentation.ui.screens.admin.manageproject.ManageProje
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.CreateProjectScreen
 import com.ktun.ailabapp.presentation.ui.screens.login.AccountStatusScreen
 import com.ktun.ailabapp.presentation.ui.screens.login.LoginScreen
+import com.ktun.ailabapp.presentation.ui.screens.reports.ReportsScreen
 import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementScreen
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementViewModel
@@ -243,9 +244,18 @@ fun NavGraph(
                 onNavigateToChat = { navController.navigate(Screen.Announcements.route) },
                 onNavigateToProfile = { },
                 onNavigateToAdminPanel = { navController.navigate(Screen.AdminPanel.route) },
+                onNavigateToReports = { navController.navigate(Screen.Reports.route) },
                 onLogout = { navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } } },
                 viewModel = sharedProfileViewModel,
                 announcementViewModel = sharedAnnouncementViewModel
+            )
+        }
+
+        composable(route = Screen.Reports.route) {
+            val profileState by sharedProfileViewModel.uiState.collectAsState()
+            ReportsScreen(
+                isAdmin = profileState.isAdmin,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

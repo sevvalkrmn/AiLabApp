@@ -54,6 +54,7 @@ fun ProfileScreen(
     onNavigateToChat: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
     onNavigateToAdminPanel: () -> Unit = {},
+    onNavigateToReports: () -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -366,7 +367,8 @@ fun ProfileScreen(
                             Triple(ImageVector.vectorResource(id = R.drawable.ic_person_outline), "Profil Fotoğrafını Değiştir") { showPhotoSourceDialog = true },
                             Triple(ImageVector.vectorResource(id = R.drawable.ic_mail), "E-posta Adresini Değiştir") { showUpdateEmailDialog = true },
                             Triple(ImageVector.vectorResource(id = R.drawable.ic_lock), "Şifreyi Değiştir") { showChangePasswordDialog = true },
-                            Triple(ImageVector.vectorResource(id = R.drawable.ic_call), "Telefon Numarasını Değiştir") { showUpdatePhoneDialog = true }
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_call), "Telefon Numarasını Değiştir") { showUpdatePhoneDialog = true },
+                            Triple(ImageVector.vectorResource(id = R.drawable.ic_folder_open), "Raporlar", onNavigateToReports)
                         )
                         if (uiState.isAdmin) {
                             menuItems.add(Triple(ImageVector.vectorResource(id = R.drawable.ic_admin_panel_settings), "Admin Panele Git", onNavigateToAdminPanel))

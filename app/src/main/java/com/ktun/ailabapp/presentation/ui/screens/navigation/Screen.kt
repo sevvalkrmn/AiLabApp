@@ -24,6 +24,7 @@ sealed class Screen(val route: String) {
     object ManageRoles : Screen("manage_roles/{userId}") {
         fun createRoute(userId: String) = "manage_roles/$userId"
     }
+    object Reports : Screen("reports")
     object Announcements : Screen("announcements") {
         const val routeWithArgs = "announcements?announcementId={announcementId}"
         fun createRoute(announcementId: String? = null): String =
