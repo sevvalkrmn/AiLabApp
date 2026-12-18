@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.roles
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,11 @@ fun RolesAdminScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { showCreate = true }) { Text("Yeni Rol") }
+            ExtendedFloatingActionButton(
+                onClick = { showCreate = true },
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) { Text("Yeni Rol") }
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -165,10 +170,12 @@ private fun RoleFormDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = name, onValueChange = { name = it }, label = { Text("Rol adı") },
                     singleLine = true, enabled = nameEditable, modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = description, onValueChange = { description = it },
                     label = { Text("Açıklama") }, modifier = Modifier.fillMaxWidth()
                 )

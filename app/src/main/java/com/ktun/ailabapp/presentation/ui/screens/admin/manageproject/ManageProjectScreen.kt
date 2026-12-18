@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.manageproject
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -393,6 +394,7 @@ private fun AddMemberDialog(
                     onExpandedChange = { expanded = it }
                 ) {
                     OutlinedTextField(
+        colors = adminFieldColors(),
                         value = selectedUser?.fullName ?: "",
                         onValueChange = {},
                         readOnly = true,
@@ -514,15 +516,18 @@ private fun EditProjectDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = name, onValueChange = { if (it.length <= 200) name = it },
                     label = { Text("Proje adı") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = description, onValueChange = { if (it.length <= 1000) description = it },
                     label = { Text("Açıklama") }, maxLines = 4, modifier = Modifier.fillMaxWidth()
                 )
                 ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
                     OutlinedTextField(
+        colors = adminFieldColors(),
                         value = responsibleLabel, onValueChange = {}, readOnly = true,
                         label = { Text("Sorumlu") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },

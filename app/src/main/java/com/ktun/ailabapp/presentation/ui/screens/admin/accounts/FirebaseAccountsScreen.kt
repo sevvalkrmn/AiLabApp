@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.accounts
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -87,12 +88,14 @@ fun FirebaseAccountsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedTextField(
+        colors = adminFieldColors(),
                             value = email, onValueChange = { email = it },
                             label = { Text("E-posta") }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
+        colors = adminFieldColors(),
                             value = password, onValueChange = { password = it },
                             label = { Text("Geçici şifre (en az 6 karakter)") }, singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),

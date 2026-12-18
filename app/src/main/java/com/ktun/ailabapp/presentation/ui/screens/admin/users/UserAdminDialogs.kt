@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.users
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -58,11 +59,13 @@ fun EditUserInfoDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = phone, onValueChange = { phone = it }, label = { Text("Telefon") },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = surname, onValueChange = { surname = it }, label = { Text("Soyad") },
                     singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
@@ -157,6 +160,7 @@ fun RegisterCardDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = uid, onValueChange = { if (it.length <= 50) uid = it },
                     label = { Text("Kart UID") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )

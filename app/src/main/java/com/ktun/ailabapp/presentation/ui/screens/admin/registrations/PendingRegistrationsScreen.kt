@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.registrations
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

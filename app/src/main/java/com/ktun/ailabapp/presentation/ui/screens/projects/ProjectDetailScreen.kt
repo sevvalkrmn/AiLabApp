@@ -70,8 +70,8 @@ fun ProjectDetailScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.systemBars,
         floatingActionButton = {
-            // Görev ekleme sadece kaptana açık; başlıktaki "+" ikonu yerine FAB.
-            if (uiState.isCaptain && currentProject != null) {
+            // Görev ekleme kaptana ve admine açık (sözleşme: Captain / Admin); başlıktaki "+" ikonu yerine FAB.
+            if ((uiState.isCaptain || uiState.isAdmin) && currentProject != null) {
                 FloatingActionButton(
                     onClick = { viewModel.showCreateTaskDialog() },
                     containerColor = MaterialTheme.colorScheme.primary,

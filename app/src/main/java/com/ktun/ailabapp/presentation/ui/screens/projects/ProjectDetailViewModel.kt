@@ -92,7 +92,7 @@ class ProjectDetailViewModel @Inject constructor(
                 is NetworkResult.Success -> {
                     projectResult.data?.let { project ->
                         val isCaptain = project.captains.any { it.userId == currentUserId }
-                        val projectTasks = fetchProjectTasks(project.name)
+                        val projectTasks = fetchProjectTasks(project, seeAll = isAdmin || isCaptain)
 
                         // Proje ve görevler tek seferde yayınlanır; içerik iki parça halinde zıplamaz.
                         _uiState.update { state ->
@@ -116,9 +116,17 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchProjectTasks(projectName: String): List<TaskResponse>? {
+    /**
+     * Kaptan ve admin projenin tüm görevlerini görür (GET /tasks/project/{id}); böylece başkasına
+     * atanan görevleri de düzenleyebilir. Üyeler yalnızca kendi görevlerini görmeye devam eder.
+     */
+    private suspend fun fetchProjectTasks(project: ProjectDetailResponse, seeAll: Boolean): List<TaskResponse>? {
+        if (seeAll) {
+            val all = taskRepository.getProjectTasks(project.id)
+            if (all is NetworkResult.Success) return all.data
+        }
         return when (val result = taskRepository.getMyTasks(null)) {
-            is NetworkResult.Success -> result.data?.filter { it.projectName == projectName }
+            is NetworkResult.Success -> result.data?.filter { it.projectName == project.name }
             else -> null
         }
     }

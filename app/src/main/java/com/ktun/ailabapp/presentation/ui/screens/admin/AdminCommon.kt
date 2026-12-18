@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import com.ktun.ailabapp.ui.theme.AiLabTheme
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -86,3 +88,14 @@ fun AdminTextButton(
         content = content
     )
 }
+
+/**
+ * Koyu temada odaklanan alanın çerçeve/etiket rengi (varsayılan: ana renk = lacivert) okunmuyordu;
+ * burada koyu temada vurgu rengine, açık temada ana renge bağlanır.
+ */
+@Composable
+fun adminFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = if (AiLabTheme.isDark) AiLabTheme.extendedColors.focusAccent else MaterialTheme.colorScheme.primary,
+    focusedLabelColor = if (AiLabTheme.isDark) AiLabTheme.extendedColors.focusAccent else MaterialTheme.colorScheme.primary,
+    cursorColor = if (AiLabTheme.isDark) AiLabTheme.extendedColors.focusAccent else MaterialTheme.colorScheme.primary
+)

@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.applications
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -177,10 +178,12 @@ private fun ApplicationDetailDialog(
                     Text("Görüşüldü", color = MaterialTheme.colorScheme.onSurface)
                 }
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = team, onValueChange = { team = it },
                     label = { Text("Takım") }, singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+        colors = adminFieldColors(),
                     value = details, onValueChange = { details = it },
                     label = { Text("Notlar") }, modifier = Modifier.fillMaxWidth()
                 )
