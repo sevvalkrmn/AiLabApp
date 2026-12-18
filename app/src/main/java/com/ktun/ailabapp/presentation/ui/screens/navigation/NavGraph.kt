@@ -23,7 +23,9 @@ import com.ktun.ailabapp.presentation.ui.screens.admin.AdminPanelScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.AllProjectsScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.manageproject.ManageProjectScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.CreateProjectScreen
+import com.ktun.ailabapp.presentation.ui.screens.login.AccountStatusScreen
 import com.ktun.ailabapp.presentation.ui.screens.login.LoginScreen
+import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementScreen
 import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementViewModel
 import com.ktun.ailabapp.presentation.ui.screens.home.HomeScreen
@@ -100,7 +102,27 @@ fun NavGraph(
                 },
                 onNavigateToRegister = {
                     navController.navigate(Screen.Register.route)
+                },
+                onAccountBlocked = { reason ->
+                    navController.navigate(Screen.AccountStatus.createRoute(reason.name))
                 }
+            )
+        }
+
+        composable(
+            route = Screen.AccountStatus.route,
+            arguments = listOf(navArgument("reason") { type = NavType.StringType }),
+            enterTransition = { fadeEnter() },
+            exitTransition = { fadeExit() },
+            popEnterTransition = { fadeEnter() },
+            popExitTransition = { fadeExit() }
+        ) { backStackEntry ->
+            val reason = runCatching {
+                BlockedReason.valueOf(backStackEntry.arguments?.getString("reason").orEmpty())
+            }.getOrDefault(BlockedReason.FORBIDDEN)
+            AccountStatusScreen(
+                reason = reason,
+                onBackToLogin = { navController.popBackStack() }
             )
         }
 
@@ -184,13 +206,21 @@ fun NavGraph(
         }
 
         composable(
-            route = Screen.Announcements.route,
+            route = Screen.Announcements.routeWithArgs,
+            arguments = listOf(
+                navArgument("announcementId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            ),
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None }
-        ) {
+        ) { backStackEntry ->
             AnnouncementScreen(
+                initialAnnouncementId = backStackEntry.arguments?.getString("announcementId"),
                 onNavigateToHome = { navController.navigate(Screen.Home.route) },
                 onNavigateToProjects = { navController.navigate(Screen.Projects.route) },
                 onNavigateToChat = { },

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.ktun.ailabapp.data.model.LoginUiState
 import com.ktun.ailabapp.domain.usecase.auth.LoginUseCase
 import com.ktun.ailabapp.domain.usecase.auth.SendPasswordResetEmailUseCase
+import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.util.NetworkResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +39,7 @@ class LoginViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(isPasswordVisible = !_uiState.value.isPasswordVisible)
     }
 
-    fun login(onSuccess: () -> Unit) {
+    fun login(onSuccess: () -> Unit, onAccountBlocked: (BlockedReason) -> Unit = {}) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
@@ -54,6 +55,11 @@ class LoginViewModel @Inject constructor(
                         errorMessage = null
                     )
                     onSuccess()
+                }
+                is NetworkResult.AccountBlocked -> {
+                    // Hesap aktif değil: Toast yerine ayrı bilgi ekranına geç
+                    _uiState.value = _uiState.value.copy(isLoading = false, isLoggedIn = false, errorMessage = null)
+                    onAccountBlocked(result.reason)
                 }
                 is NetworkResult.Error -> {
                     _uiState.value = _uiState.value.copy(

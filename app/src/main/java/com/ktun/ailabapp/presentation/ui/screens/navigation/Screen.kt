@@ -7,6 +7,9 @@ import android.net.Uri
 sealed class Screen(val route: String) {
     object Login : Screen("login")
     object Register : Screen("register")
+    object AccountStatus : Screen("account_status/{reason}") {
+        fun createRoute(reason: String) = "account_status/$reason"
+    }
     object Home : Screen("home") {
         const val routeWithArgs = "home?taskId={taskId}"
         fun createRoute(taskId: String? = null): String {
@@ -21,7 +24,12 @@ sealed class Screen(val route: String) {
     object ManageRoles : Screen("manage_roles/{userId}") {
         fun createRoute(userId: String) = "manage_roles/$userId"
     }
-    object Announcements : Screen("announcements")
+    object Announcements : Screen("announcements") {
+        const val routeWithArgs = "announcements?announcementId={announcementId}"
+        fun createRoute(announcementId: String? = null): String =
+            if (announcementId.isNullOrBlank()) "announcements"
+            else "announcements?announcementId=${Uri.encode(announcementId)}"
+    }
     object Profile : Screen("profile")
     object AdminPanel : Screen("admin_panel")
     object UsersList : Screen("users_list")

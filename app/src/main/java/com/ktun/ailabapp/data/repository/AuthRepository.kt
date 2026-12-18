@@ -17,6 +17,7 @@ import com.ktun.ailabapp.util.CacheEntry
 import com.ktun.ailabapp.util.FirebaseAuthManager
 import com.ktun.ailabapp.util.FirebaseStorageHelper
 import com.ktun.ailabapp.util.Logger
+import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.util.NetworkResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -171,9 +172,9 @@ class AuthRepository @Inject constructor(
             val response = authApi.loginFirebase(request)
 
             // API-Contract.md §10: 202 Accepted ve 403 (Pending/Inactive) "giriş başarılı" değildir.
-            blockedLoginMessage(response.code(), response.body(), response)?.let { message ->
+            blockedLoginResult(response.code(), response.body(), response)?.let { blocked ->
                 authManager.signOut()
-                return@withContext NetworkResult.Error(message)
+                return@withContext blocked
             }
 
             if (response.isSuccessful && response.body() != null) {
@@ -210,11 +211,11 @@ class AuthRepository @Inject constructor(
      * login-firebase yanıtı hesabın henüz kullanılamadığını söylüyorsa kullanıcıya gösterilecek
      * mesajı döner, normal girişse null.
      */
-    private fun blockedLoginMessage(
+    private fun blockedLoginResult(
         code: Int,
         body: AuthResponse?,
         response: retrofit2.Response<AuthResponse>
-    ): String? {
+    ): NetworkResult.AccountBlocked? {
         if (code != 202 && code != 403 && body?.requiresApproval != true) return null
 
         val status = body?.status ?: if (!response.isSuccessful) {
@@ -227,10 +228,10 @@ class AuthRepository @Inject constructor(
 
         return when {
             code == 202 || body?.requiresApproval == true || status.equals("Pending", ignoreCase = true) ->
-                "Hesabınız admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz."
+                NetworkResult.AccountBlocked(BlockedReason.PENDING, "Hesabınız admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz.")
             status.equals("Inactive", ignoreCase = true) ->
-                "Hesabınız devre dışı. Lütfen yönetici ile iletişime geçin."
-            else -> "Bu hesapla giriş yapma yetkiniz yok."
+                NetworkResult.AccountBlocked(BlockedReason.INACTIVE, "Hesabınız devre dışı. Lütfen yönetici ile iletişime geçin.")
+            else -> NetworkResult.AccountBlocked(BlockedReason.FORBIDDEN, "Bu hesapla giriş yapma yetkiniz yok.")
         }
     }
 

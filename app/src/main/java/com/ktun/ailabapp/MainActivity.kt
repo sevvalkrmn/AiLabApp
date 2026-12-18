@@ -191,9 +191,9 @@ class MainActivity : ComponentActivity() {
             }
             "announcement" -> {
                 // Duyuru bildirimi -> yeni duyurunun listede gorunmesi icin listeyi yenile,
-                // sonra Duyurular sayfasina yonlendir
+                // sonra Duyurular sayfasini ilgili duyurunun detayi acik sekilde ac
                 announcementViewModel.loadAnnouncements(forceReload = true)
-                navController.navigate(Screen.Announcements.route)
+                navController.navigate(Screen.Announcements.createRoute(event.referenceId))
             }
             "auto_checkout_warning" -> {
                 // Lab uyarisi -> Home sayfasina yonlendir
