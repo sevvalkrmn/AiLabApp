@@ -132,7 +132,7 @@ fun AvatarPickerDialog(
                 ) {
                     Text(
                         text = "İptal",
-                        color = MaterialTheme.colorScheme.primary,
+                        color = AiLabTheme.headlineColor,
                         fontWeight = FontWeight.Medium
                     )
                 }

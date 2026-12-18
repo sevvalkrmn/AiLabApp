@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.manageproject
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -226,10 +227,10 @@ fun ManageProjectScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.confirmChangeRole() }, enabled = !state.isProcessing) { Text("Onayla") }
+                AdminTextButton(onClick = { viewModel.confirmChangeRole() }, enabled = !state.isProcessing) { Text("Onayla") }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.cancelChangeRole() }, enabled = !state.isProcessing) { Text("Vazgeç") }
+                AdminTextButton(onClick = { viewModel.cancelChangeRole() }, enabled = !state.isProcessing) { Text("Vazgeç") }
             }
         )
     }
@@ -274,7 +275,7 @@ private fun MemberManageRow(member: ProjectMember, onRemove: () -> Unit, onChang
             )
         }
 
-        TextButton(onClick = onChangeRole) {
+        AdminTextButton(onClick = onChangeRole) {
             Text(if (isCaptain) "Üye yap" else "Kaptan yap")
         }
 
@@ -543,10 +544,10 @@ private fun EditProjectDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name, description, responsibleId) }, enabled = name.isNotBlank() && !isProcessing) {
+            AdminTextButton(onClick = { onConfirm(name, description, responsibleId) }, enabled = name.isNotBlank() && !isProcessing) {
                 Text(if (isProcessing) "Kaydediliyor…" else "Kaydet")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !isProcessing) { Text("Vazgeç") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss, enabled = !isProcessing) { Text("Vazgeç") } }
     )
 }

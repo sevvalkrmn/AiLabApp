@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.components
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -142,12 +143,12 @@ fun TaskDetailDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     onDelete?.let {
-                        TextButton(onClick = it) { Text("Sil", color = MaterialTheme.colorScheme.error) }
+                        AdminTextButton(onClick = it) { Text("Sil", color = MaterialTheme.colorScheme.error) }
                     }
                     onEdit?.let {
-                        TextButton(onClick = it) { Text("Düzenle") }
+                        AdminTextButton(onClick = it) { Text("Düzenle") }
                     }
-                    TextButton(onClick = onDismiss) { Text("Kapat") }
+                    AdminTextButton(onClick = onDismiss) { Text("Kapat") }
                 }
             }
         }

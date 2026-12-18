@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.roles
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,8 +88,8 @@ fun RolesAdminScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { editTarget = role }, enabled = !state.isBusy) { Text("Düzenle") }
-                                    TextButton(onClick = { deleteTarget = role }, enabled = !state.isBusy) {
+                                    AdminTextButton(onClick = { editTarget = role }, enabled = !state.isBusy) { Text("Düzenle") }
+                                    AdminTextButton(onClick = { deleteTarget = role }, enabled = !state.isBusy) {
                                         Text("Sil", color = MaterialTheme.colorScheme.error)
                                     }
                                 }
@@ -137,12 +138,12 @@ fun RolesAdminScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdminTextButton(onClick = {
                     role.str("id")?.let(viewModel::delete)
                     deleteTarget = null
                 }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Vazgeç") } }
+            dismissButton = { AdminTextButton(onClick = { deleteTarget = null }) { Text("Vazgeç") } }
         )
     }
 }
@@ -174,8 +175,8 @@ private fun RoleFormDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name, description) }, enabled = name.isNotBlank()) { Text("Kaydet") }
+            AdminTextButton(onClick = { onConfirm(name, description) }, enabled = name.isNotBlank()) { Text("Kaydet") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss) { Text("Vazgeç") } }
     )
 }

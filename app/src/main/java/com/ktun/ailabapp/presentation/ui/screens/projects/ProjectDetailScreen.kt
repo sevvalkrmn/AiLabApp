@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.projects
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import android.app.DatePickerDialog
 import android.widget.DatePicker
 import androidx.annotation.DrawableRes
@@ -201,11 +202,11 @@ fun ProjectDetailScreen(
             title = { Text("Görevi sil") },
             text = { Text("\"${uiState.selectedTask?.title.orEmpty()}\" görevi silinecek. Bu işlem geri alınamaz.") },
             confirmButton = {
-                TextButton(onClick = { viewModel.deleteSelectedTask() }) {
+                AdminTextButton(onClick = { viewModel.deleteSelectedTask() }) {
                     Text("Sil", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { viewModel.hideDeleteTaskDialog() }) { Text("Vazgeç") } }
+            dismissButton = { AdminTextButton(onClick = { viewModel.hideDeleteTaskDialog() }) { Text("Vazgeç") } }
         )
     }
 
@@ -812,7 +813,7 @@ fun SendAnnouncementDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = {
+            AdminTextButton(onClick = {
                 if (step == 2 && !isSending) {
                     step = 1
                     title = ""

@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.applications
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +43,22 @@ import com.ktun.ailabapp.presentation.ui.screens.admin.AdminStateBox
 import com.ktun.ailabapp.util.bool
 import com.ktun.ailabapp.util.displayFields
 import com.ktun.ailabapp.util.str
+
+/** Sunucudan gelen alan adlarının Türkçe karşılıkları; bilinmeyen alan ham adıyla gösterilir. */
+private val fieldLabels = mapOf(
+    "createdAt" to "Başvuru tarihi",
+    "studentId" to "Öğrenci no",
+    "phoneNumber" to "Telefon",
+    "personalMail" to "E-posta",
+    "schoolName" to "Okul",
+    "majorName" to "Bölüm",
+    "gradeName" to "Sınıf",
+    "userGoalName" to "Hedef",
+    "projectTeamStatusName" to "Takım durumu"
+)
+
+/** Adı zaten başlıkta olan veya kullanıcıya bir şey söylemeyen alanlar. */
+private val hiddenFields = setOf("firstName", "lastName", "fullName", "name", "surname", "kvkkValidation")
 
 private fun applicantName(item: JsonObject): String =
     listOfNotNull(item.str("fullName", "name", "firstName"), item.str("surname", "lastName"))
@@ -78,7 +96,7 @@ fun ApplicationsScreen(
                         ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(applicantName(item), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                                listOfNotNull(item.str("school"), item.str("major"), item.str("grade"))
+                                listOfNotNull(item.str("schoolName", "school"), item.str("majorName", "major"), item.str("gradeName", "grade")?.let { "$it. sınıf" })
                                     .takeIf { it.isNotEmpty() }
                                     ?.let {
                                         Text(it.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -87,7 +105,8 @@ fun ApplicationsScreen(
                                     Text(
                                         if (it) "Görüşüldü" else "Görüşülmedi",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        fontWeight = if (it) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = if (it) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -130,17 +149,31 @@ private fun ApplicationDetailDialog(
         title = { Text(applicantName(item)) },
         text = {
             Column(
-                modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (isLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 item.displayFields()
-                    .filterNot { (key, _) -> key in editable || key.equals("id", true) }
-                    .forEach { (label, value) ->
-                        Text("$label: $value", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                    .filterNot { (key, _) ->
+                        key in editable || key in hiddenFields || key.endsWith("Id") || key.equals("id", true)
+                    }
+                    .forEach { (key, value) ->
+                        val shown = if (key == "createdAt") value.take(10) else value
+                        Text(
+                            "${fieldLabels[key] ?: key}: $shown",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Switch(checked = met, onCheckedChange = { met = it })
+                    Switch(
+                        checked = met,
+                        onCheckedChange = { met = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.surface,
+                            checkedTrackColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
                     Text("Görüşüldü", color = MaterialTheme.colorScheme.onSurface)
                 }
                 OutlinedTextField(
@@ -154,10 +187,10 @@ private fun ApplicationDetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(met, details, team) }, enabled = !isSaving && !isLoading) {
+            AdminTextButton(onClick = { onSave(met, details, team) }, enabled = !isSaving && !isLoading) {
                 Text(if (isSaving) "Kaydediliyor…" else "Kaydet")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss) { Text("Kapat") } }
     )
 }

@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.accounts
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -70,7 +71,7 @@ fun FirebaseAccountsScreen(
                             state.migration != null -> MigrationInfo(state.migration!!)
                             state.errorMessage != null -> {
                                 Text(state.errorMessage!!, color = MaterialTheme.colorScheme.error)
-                                TextButton(onClick = viewModel::loadMigration) { Text("Tekrar Dene") }
+                                AdminTextButton(onClick = viewModel::loadMigration) { Text("Tekrar Dene") }
                             }
                         }
                     }
@@ -121,11 +122,11 @@ fun FirebaseAccountsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearCreated(); password = ""; email = "" }) { Text("Tamam") }
+                AdminTextButton(onClick = { viewModel.clearCreated(); password = ""; email = "" }) { Text("Tamam") }
             },
             dismissButton = link?.let {
                 {
-                    TextButton(onClick = { copyToClipboard(context, it) }) { Text("Bağlantıyı Kopyala") }
+                    AdminTextButton(onClick = { copyToClipboard(context, it) }) { Text("Bağlantıyı Kopyala") }
                 }
             }
         )

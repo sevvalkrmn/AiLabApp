@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.users
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,7 +69,7 @@ fun EditUserInfoDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdminTextButton(
                 enabled = phone.isNotBlank() && !state.isBusy,
                 onClick = {
                     viewModel.updateUser(user.id, phone, surname) { ok, message ->
@@ -76,7 +79,7 @@ fun EditUserInfoDialog(
                 }
             ) { Text(if (state.isBusy) "Kaydediliyor…" else "Kaydet") }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
     )
 }
 
@@ -107,14 +110,18 @@ fun UserStatusDialog(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = selected == value, onClick = { selected = value })
+                        RadioButton(
+                            selected = selected == value,
+                            onClick = { selected = value },
+                            colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.onSurface)
+                        )
                         Text(label, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(
+            AdminTextButton(
                 enabled = !state.isBusy && selected != (user.status ?: 0),
                 onClick = {
                     viewModel.updateStatus(user.id, selected) { ok, message ->
@@ -124,7 +131,7 @@ fun UserStatusDialog(
                 }
             ) { Text(if (state.isBusy) "Kaydediliyor…" else "Kaydet") }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
     )
 }
 
@@ -156,7 +163,7 @@ fun RegisterCardDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AdminTextButton(
                 enabled = uid.isNotBlank() && !state.isBusy,
                 onClick = {
                     viewModel.registerCard(user.id, uid) { ok, message ->
@@ -166,7 +173,7 @@ fun RegisterCardDialog(
                 }
             ) { Text(if (state.isBusy) "Kaydediliyor…" else "Kaydet") }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
+        dismissButton = { AdminTextButton(onClick = onDismiss, enabled = !state.isBusy) { Text("Vazgeç") } }
     )
 }
 
@@ -194,7 +201,7 @@ fun UserLabStatsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+        confirmButton = { AdminTextButton(onClick = onDismiss) { Text("Kapat") } }
     )
 }
 
@@ -228,6 +235,10 @@ fun UserRolesDialog(
                             Checkbox(
                                 checked = role in state.userRoles,
                                 enabled = !state.isBusy,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.onSurface,
+                                    checkmarkColor = MaterialTheme.colorScheme.surface
+                                ),
                                 onCheckedChange = { checked ->
                                     viewModel.setRole(user.id, role, checked) { ok, message ->
                                         toast(context, message)
@@ -241,6 +252,6 @@ fun UserRolesDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+        confirmButton = { AdminTextButton(onClick = onDismiss) { Text("Kapat") } }
     )
 }

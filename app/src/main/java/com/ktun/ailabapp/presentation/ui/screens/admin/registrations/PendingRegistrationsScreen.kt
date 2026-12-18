@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.registrations
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,12 +84,12 @@ fun PendingRegistrationsScreen(
                 Text("$name adlı kullanıcının kaydı reddedilecek ve hesabı Firebase ile veritabanından kalıcı olarak silinecek. Bu işlem geri alınamaz.")
             },
             confirmButton = {
-                TextButton(onClick = {
+                AdminTextButton(onClick = {
                     target.registrationId()?.let(viewModel::reject)
                     rejectTarget = null
                 }) { Text("Reddet ve Sil", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { rejectTarget = null }) { Text("Vazgeç") } }
+            dismissButton = { AdminTextButton(onClick = { rejectTarget = null }) { Text("Vazgeç") } }
         )
     }
 }
