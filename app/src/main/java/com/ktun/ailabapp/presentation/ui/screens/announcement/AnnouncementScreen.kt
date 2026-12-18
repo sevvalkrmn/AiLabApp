@@ -104,7 +104,9 @@ fun AnnouncementScreen(
         }
     }
 
-    selectedAnnouncement?.let { announcement ->
+    // Detay yüklendikçe listedeki güncel kopya gösterilsin (seçilen kopya önizleme olabilir)
+    selectedAnnouncement?.let { selected ->
+        val announcement = uiState.announcements.find { it.id == selected.id } ?: selected
         LaunchedEffect(announcement.id) {
             viewModel.loadAnnouncementDetail(announcement.id)
         }

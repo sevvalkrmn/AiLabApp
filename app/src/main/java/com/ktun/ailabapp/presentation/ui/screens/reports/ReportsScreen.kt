@@ -23,8 +23,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -36,6 +41,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -124,9 +131,31 @@ fun ReportsScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (isAdmin) {
-                TabRow(selectedTabIndex = selectedTab) {
-                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Gelen İstekler") })
-                    Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("Oluşturduklarım") })
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    indicator = { positions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(positions[selectedTab]),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                ) {
+                    Tab(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = { Text("Gelen İstekler") }
+                    )
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = { Text("Oluşturduklarım") }
+                    )
                 }
             }
 
@@ -153,7 +182,7 @@ fun ReportsScreen(
                         )
                         if (uiState.error != null) {
                             Spacer(Modifier.height(12.dp))
-                            OutlinedButton(onClick = { viewModel.load(isAdmin) }) { Text("Tekrar Dene") }
+                            OutlinedButton(colors = reportOutlinedButtonColors(), onClick = { viewModel.load(isAdmin) }) { Text("Tekrar Dene") }
                         }
                     }
                 }
@@ -217,7 +246,8 @@ private fun ReportRequestCard(
                 Text(
                     text = requestStatusLabel(request.status),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             request.description?.takeIf { it.isNotBlank() }?.let {
@@ -309,7 +339,7 @@ private fun UploadReportDialog(
                     label = { Text("Açıklama (isteğe bağlı)") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedButton(onClick = { picker.launch(arrayOf("application/pdf")) }) {
+                OutlinedButton(colors = reportOutlinedButtonColors(), onClick = { picker.launch(arrayOf("application/pdf")) }) {
                     Text(pickedName ?: "PDF seç")
                 }
                 Text(
@@ -320,7 +350,7 @@ private fun UploadReportDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            TextButton(colors = reportTextButtonColors(), 
                 enabled = pickedUri != null && !isSubmitting,
                 onClick = {
                     val uri = pickedUri ?: return@TextButton
@@ -342,7 +372,7 @@ private fun UploadReportDialog(
                 }
             ) { Text("Yükle") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("İptal") } }
+        dismissButton = { TextButton(colors = reportTextButtonColors(), onClick = onDismiss) { Text("İptal") } }
     )
 }
 
@@ -363,11 +393,19 @@ private fun CreateRequestDialog(
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
-            confirmButton = { TextButton(onClick = { showDatePicker = false }) { Text("Tamam") } },
+            confirmButton = { TextButton(colors = reportTextButtonColors(), onClick = { showDatePicker = false }) { Text("Tamam") } },
             dismissButton = {
-                TextButton(onClick = { dateState.selectedDateMillis = null; showDatePicker = false }) { Text("Temizle") }
+                TextButton(colors = reportTextButtonColors(), onClick = { dateState.selectedDateMillis = null; showDatePicker = false }) { Text("Temizle") }
             }
-        ) { DatePicker(state = dateState) }
+        ) {
+            DatePicker(
+                state = dateState,
+                colors = DatePickerDefaults.colors(
+                    todayContentColor = MaterialTheme.colorScheme.onSurface,
+                    todayDateBorderColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
     }
 
     val dueDateIso = dateState.selectedDateMillis?.let {
@@ -395,7 +433,7 @@ private fun CreateRequestDialog(
                     label = { Text("Açıklama (isteğe bağlı)") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedButton(onClick = { showDatePicker = true }) {
+                OutlinedButton(colors = reportOutlinedButtonColors(), onClick = { showDatePicker = true }) {
                     Text(formatDate(dueDateIso) ?: "Son tarih seç (isteğe bağlı)")
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -410,6 +448,7 @@ private fun CreateRequestDialog(
                     projects.forEach { project ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
+                                colors = reportCheckboxColors(),
                                 checked = project.id in selectedIds,
                                 onCheckedChange = { checked ->
                                     if (checked) selectedIds.add(project.id) else selectedIds.remove(project.id)
@@ -422,10 +461,25 @@ private fun CreateRequestDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSubmit(title, description, dueDateIso, allProjects, selectedIds.toList()) }) {
+            TextButton(colors = reportTextButtonColors(), onClick = { onSubmit(title, description, dueDateIso, allProjects, selectedIds.toList()) }) {
                 Text("Oluştur")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("İptal") } }
+        dismissButton = { TextButton(colors = reportTextButtonColors(), onClick = onDismiss) { Text("İptal") } }
     )
 }
+
+// Uygulamanın koyu temasında primary rengi zeminle aynı tonda olduğu için buton yazıları okunmuyordu
+@Composable
+private fun reportTextButtonColors(): ButtonColors =
+    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+
+@Composable
+private fun reportOutlinedButtonColors(): ButtonColors =
+    ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+
+@Composable
+private fun reportCheckboxColors(): CheckboxColors = CheckboxDefaults.colors(
+    checkedColor = MaterialTheme.colorScheme.onSurface,
+    checkmarkColor = MaterialTheme.colorScheme.surface
+)
