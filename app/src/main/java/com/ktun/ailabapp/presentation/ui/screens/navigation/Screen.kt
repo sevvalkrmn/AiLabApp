@@ -53,4 +53,8 @@ sealed class Screen(val route: String) {
     object LabPeople : Screen("lab_people")
     object PendingTasks : Screen("pending_tasks")
     object SendGlobalAnnouncement : Screen("send_global_announcement")
+    object PendingRegistrations : Screen("pending_registrations")
+    object FirebaseAccounts : Screen("firebase_accounts")
+    object RolesAdmin : Screen("roles_admin")
+    object Applications : Screen("applications_admin")
 }

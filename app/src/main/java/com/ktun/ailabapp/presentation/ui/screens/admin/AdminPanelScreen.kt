@@ -39,6 +39,10 @@ fun AdminPanelScreen(
     onNavigateToLabPeople: () -> Unit = {},
     onNavigateToPendingTasks: () -> Unit = {},
     onNavigateToSendAnnouncement: () -> Unit = {},
+    onNavigateToPendingRegistrations: () -> Unit = {},
+    onNavigateToApplications: () -> Unit = {},
+    onNavigateToRolesAdmin: () -> Unit = {},
+    onNavigateToFirebaseAccounts: () -> Unit = {},
     viewModel: AdminPanelViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState.collectAsState().value
@@ -182,6 +186,38 @@ fun AdminPanelScreen(
                                 title = "Tüm Kullanıcılara Duyuru Gönder",
                                 subtitle = "Sisteme Kayıtlı Tüm Kullanıcılara Duyuru Gönderir.",
                                 onClick = onNavigateToSendAnnouncement,
+                                screenWidth = screenWidth
+                            )
+                        },
+                        {
+                            AdminPanelItem(
+                                title = "Bekleyen Kayıtlar",
+                                subtitle = "Onay bekleyen hesapları onaylar veya reddeder.",
+                                onClick = onNavigateToPendingRegistrations,
+                                screenWidth = screenWidth
+                            )
+                        },
+                        {
+                            AdminPanelItem(
+                                title = "Öğrenci Başvuruları",
+                                subtitle = "Başvuruları listeler; görüşme durumu, takım ve not girer.",
+                                onClick = onNavigateToApplications,
+                                screenWidth = screenWidth
+                            )
+                        },
+                        {
+                            AdminPanelItem(
+                                title = "Roller",
+                                subtitle = "Rol oluşturur, düzenler veya siler.",
+                                onClick = onNavigateToRolesAdmin,
+                                screenWidth = screenWidth
+                            )
+                        },
+                        {
+                            AdminPanelItem(
+                                title = "Firebase Hesapları",
+                                subtitle = "Geçiş durumunu gösterir, Firebase kullanıcısı oluşturur.",
+                                onClick = onNavigateToFirebaseAccounts,
                                 screenWidth = screenWidth
                             )
                         },

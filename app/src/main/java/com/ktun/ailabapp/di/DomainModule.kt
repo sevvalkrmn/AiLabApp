@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.di
 
+import com.ktun.ailabapp.data.repository.AdminRepository
 import com.ktun.ailabapp.data.repository.AdminScoreRepository
 import com.ktun.ailabapp.data.repository.AnnouncementRepository
 import com.ktun.ailabapp.data.repository.AuthRepository
@@ -10,6 +11,7 @@ import com.ktun.ailabapp.data.repository.ProjectRepository
 import com.ktun.ailabapp.data.repository.RfidRepository
 import com.ktun.ailabapp.data.repository.TaskRepository
 import com.ktun.ailabapp.data.repository.UserRepository
+import com.ktun.ailabapp.domain.repository.IAdminRepository
 import com.ktun.ailabapp.domain.repository.IAdminScoreRepository
 import com.ktun.ailabapp.domain.repository.IAnnouncementRepository
 import com.ktun.ailabapp.domain.repository.IAuthRepository
@@ -64,4 +66,7 @@ abstract class DomainModule {
 
     @Binds @Singleton
     abstract fun bindReportRepository(impl: ReportRepository): IReportRepository
+
+    @Binds @Singleton
+    abstract fun bindAdminRepository(impl: AdminRepository): IAdminRepository
 }

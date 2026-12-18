@@ -20,6 +20,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ktun.ailabapp.BuildConfig
 import com.ktun.ailabapp.presentation.ui.screens.admin.AdminPanelScreen
+import com.ktun.ailabapp.presentation.ui.screens.admin.accounts.FirebaseAccountsScreen
+import com.ktun.ailabapp.presentation.ui.screens.admin.applications.ApplicationsScreen
+import com.ktun.ailabapp.presentation.ui.screens.admin.registrations.PendingRegistrationsScreen
+import com.ktun.ailabapp.presentation.ui.screens.admin.roles.RolesAdminScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.AllProjectsScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.manageproject.ManageProjectScreen
 import com.ktun.ailabapp.presentation.ui.screens.admin.createproject.CreateProjectScreen
@@ -271,7 +275,11 @@ fun NavGraph(
                 onNavigateToAllProjects = { navController.navigate(Screen.AllProjects.route) },
                 onNavigateToLabPeople = { navController.navigate(Screen.LabPeople.route) },
                 onNavigateToPendingTasks = { navController.navigate(Screen.PendingTasks.route) },
-                onNavigateToSendAnnouncement = { navController.navigate(Screen.SendGlobalAnnouncement.route) }
+                onNavigateToSendAnnouncement = { navController.navigate(Screen.SendGlobalAnnouncement.route) },
+                onNavigateToPendingRegistrations = { navController.navigate(Screen.PendingRegistrations.route) },
+                onNavigateToApplications = { navController.navigate(Screen.Applications.route) },
+                onNavigateToRolesAdmin = { navController.navigate(Screen.RolesAdmin.route) },
+                onNavigateToFirebaseAccounts = { navController.navigate(Screen.FirebaseAccounts.route) }
             )
         }
 
@@ -347,6 +355,38 @@ fun NavGraph(
             route = Screen.CreateProject.route
         ) {
             CreateProjectScreen(onNavigateBack = { navController.popBackStack() })
+        }
+
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.PendingRegistrations.route
+        ) {
+            PendingRegistrationsScreen(onNavigateBack = { navController.popBackStack() })
+        }
+
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.FirebaseAccounts.route
+        ) {
+            FirebaseAccountsScreen(onNavigateBack = { navController.popBackStack() })
+        }
+
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.RolesAdmin.route
+        ) {
+            RolesAdminScreen(onNavigateBack = { navController.popBackStack() })
+        }
+
+        adminComposable(
+            navController = navController,
+            profileViewModel = sharedProfileViewModel,
+            route = Screen.Applications.route
+        ) {
+            ApplicationsScreen(onNavigateBack = { navController.popBackStack() })
         }
 
         adminComposable(
