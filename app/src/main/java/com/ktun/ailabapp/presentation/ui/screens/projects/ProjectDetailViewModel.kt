@@ -36,6 +36,8 @@ data class ProjectDetailUiState(
     val showRemoveMemberDialog: Boolean = false,
     val showDeleteProjectDialog: Boolean = false,
     val showCreateTaskDialog: Boolean = false,
+    val showEditTaskDialog: Boolean = false,
+    val showDeleteTaskDialog: Boolean = false,
     val showSendAnnouncementDialog: Boolean = false,
     val availableUsers: List<User> = emptyList(),
     val announcementMessage: String? = null,
@@ -194,6 +196,48 @@ class ProjectDetailViewModel @Inject constructor(
     fun hideDeleteProjectDialog() { _uiState.update { it.copy(showDeleteProjectDialog = false) } }
     fun showCreateTaskDialog() { _uiState.update { it.copy(showCreateTaskDialog = true) } }
     fun hideCreateTaskDialog() { _uiState.update { it.copy(showCreateTaskDialog = false) } }
+
+    fun showEditTaskDialog() { _uiState.update { it.copy(showEditTaskDialog = true) } }
+    fun hideEditTaskDialog() { _uiState.update { it.copy(showEditTaskDialog = false) } }
+    fun showDeleteTaskDialog() { _uiState.update { it.copy(showDeleteTaskDialog = true) } }
+    fun hideDeleteTaskDialog() { _uiState.update { it.copy(showDeleteTaskDialog = false) } }
+
+    /** Yalnızca değişen alanlar gönderilir (sözleşme: kısmi güncelleme). */
+    fun updateTask(title: String, description: String?, assigneeId: String?, dueDate: String?) {
+        val task = _uiState.value.selectedTask ?: return
+        val changedTitle = title.takeIf { it != task.title }
+        val changedDescription = description?.takeIf { it != task.description }
+        val changedAssignee = assigneeId?.takeIf { it != task.assigneeId }
+        val changedDueDate = dueDate?.takeIf { it != task.dueDate }
+        if (changedTitle == null && changedDescription == null && changedAssignee == null && changedDueDate == null) {
+            _uiState.update { it.copy(showEditTaskDialog = false) }
+            return
+        }
+        viewModelScope.launch {
+            when (val result = taskRepository.updateTask(task.id, changedTitle, changedDescription, changedAssignee, changedDueDate)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(showEditTaskDialog = false, selectedTask = result.data ?: it.selectedTask, errorMessage = null) }
+                    refreshProject()
+                }
+                is NetworkResult.Error -> _uiState.update { it.copy(errorMessage = result.message) }
+                else -> {}
+            }
+        }
+    }
+
+    fun deleteSelectedTask() {
+        val task = _uiState.value.selectedTask ?: return
+        viewModelScope.launch {
+            when (val result = taskRepository.deleteTask(task.id)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(showDeleteTaskDialog = false, selectedTask = null, errorMessage = null) }
+                    refreshProject()
+                }
+                is NetworkResult.Error -> _uiState.update { it.copy(showDeleteTaskDialog = false, errorMessage = result.message) }
+                else -> {}
+            }
+        }
+    }
 
     fun createTask(title: String, description: String?, assigneeId: String?, dueDate: String?) {
         viewModelScope.launch {

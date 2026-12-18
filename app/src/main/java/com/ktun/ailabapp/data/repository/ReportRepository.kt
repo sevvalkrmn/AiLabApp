@@ -2,6 +2,7 @@ package com.ktun.ailabapp.data.repository
 
 import com.ktun.ailabapp.data.remote.api.ReportApi
 import com.ktun.ailabapp.data.remote.dto.request.CreateReportRequestBody
+import com.ktun.ailabapp.data.remote.dto.request.ReviewReportRequest
 import com.ktun.ailabapp.data.remote.dto.response.ReportRequestResponse
 import com.ktun.ailabapp.data.remote.dto.response.ReportResponse
 import com.ktun.ailabapp.domain.repository.IReportRepository
@@ -99,6 +100,25 @@ class ReportRepository @Inject constructor(
                     else -> errorMessage(response, "Rapor yüklenemedi")
                 }
             )
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun reviewReport(
+        reportId: String,
+        approve: Boolean,
+        reason: String?
+    ): NetworkResult<ReportResponse> = withContext(Dispatchers.IO) {
+        try {
+            val request = ReviewReportRequest(
+                status = if (approve) 3 else 4,
+                reason = if (approve) null else reason?.trim()
+            )
+            val response = reportApi.reviewReport(reportId, request)
+            val body = response.body()
+            if (response.isSuccessful && body != null) NetworkResult.Success(body)
+            else NetworkResult.Error(errorMessage(response, "Rapor değerlendirilemedi"))
         } catch (e: Exception) {
             NetworkResult.Error(e.toUserMessage())
         }

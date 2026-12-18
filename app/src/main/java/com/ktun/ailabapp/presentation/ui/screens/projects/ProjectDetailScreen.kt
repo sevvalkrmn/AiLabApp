@@ -175,9 +175,37 @@ fun ProjectDetailScreen(
             CircularProgressIndicator(color = Color.White)
         }
     } else if (uiState.selectedTask != null) {
+        val canManageTask = uiState.isAdmin || uiState.isCaptain
         TaskDetailDialog(
             task = uiState.selectedTask!!,
-            onDismiss = { viewModel.clearSelectedTask() }
+            onDismiss = { viewModel.clearSelectedTask() },
+            onEdit = if (canManageTask) ({ viewModel.showEditTaskDialog() }) else null,
+            onDelete = if (canManageTask) ({ viewModel.showDeleteTaskDialog() }) else null
+        )
+    }
+
+    if (uiState.showEditTaskDialog && uiState.selectedTask != null) {
+        CreateTaskDialog(
+            members = (uiState.project?.captains.orEmpty() + uiState.project?.members.orEmpty()),
+            initialTask = uiState.selectedTask,
+            onDismiss = { viewModel.hideEditTaskDialog() },
+            onConfirm = { title, description, assigneeId, dueDate ->
+                viewModel.updateTask(title, description, assigneeId, dueDate)
+            }
+        )
+    }
+
+    if (uiState.showDeleteTaskDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.hideDeleteTaskDialog() },
+            title = { Text("Görevi sil") },
+            text = { Text("\"${uiState.selectedTask?.title.orEmpty()}\" görevi silinecek. Bu işlem geri alınamaz.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.deleteSelectedTask() }) {
+                    Text("Sil", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { viewModel.hideDeleteTaskDialog() }) { Text("Vazgeç") } }
         )
     }
 
@@ -529,12 +557,16 @@ private fun MemberRow(member: ProjectMember) {
 fun CreateTaskDialog(
     members: List<ProjectMember>,
     onDismiss: () -> Unit,
-    onConfirm: (String, String?, String?, String?) -> Unit
+    onConfirm: (String, String?, String?, String?) -> Unit,
+    /** Doluysa diyalog "Görevi Düzenle" modunda açılır ve alanlar bu görevle doldurulur. */
+    initialTask: TaskResponse? = null
 ) {
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var selectedAssignee by remember { mutableStateOf<ProjectMember?>(null) }
-    var dueDate by remember { mutableStateOf("") }
+    var title by remember { mutableStateOf(initialTask?.title.orEmpty()) }
+    var description by remember { mutableStateOf(initialTask?.description.orEmpty()) }
+    var selectedAssignee by remember {
+        mutableStateOf(initialTask?.assigneeId?.let { id -> members.firstOrNull { it.userId == id } })
+    }
+    var dueDate by remember { mutableStateOf(initialTask?.dueDate.orEmpty()) }
     var assigneeExpanded by remember { mutableStateOf(false) }
 
     // Date Picker Logic
@@ -554,7 +586,7 @@ fun CreateTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Yeni Görev Oluştur") },
+        title = { Text(if (initialTask != null) "Görevi Düzenle" else "Yeni Görev Oluştur") },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -614,7 +646,7 @@ fun CreateTaskDialog(
         },
         confirmButton = {
             AiLabButton(
-                text = "Oluştur",
+                text = if (initialTask != null) "Kaydet" else "Oluştur",
                 onClick = {
                     if (title.isNotBlank()) {
                         onConfirm(title, description.ifBlank { null }, selectedAssignee?.userId, dueDate.ifBlank { null })

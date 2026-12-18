@@ -20,7 +20,9 @@ import java.util.TimeZone
 @Composable
 fun TaskDetailDialog(
     task: TaskResponse,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onEdit: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null
 ) {
     AnimatedDialog(onDismiss = onDismiss) {
         Card(
@@ -133,13 +135,19 @@ fun TaskDetailDialog(
                     }
                 }
 
-                // Kapat butonu
+                // Kapat butonu (kaptan/admin için ayrıca Düzenle ve Sil)
                 Spacer(Modifier.height(4.dp))
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text("Kapat")
+                    onDelete?.let {
+                        TextButton(onClick = it) { Text("Sil", color = MaterialTheme.colorScheme.error) }
+                    }
+                    onEdit?.let {
+                        TextButton(onClick = it) { Text("Düzenle") }
+                    }
+                    TextButton(onClick = onDismiss) { Text("Kapat") }
                 }
             }
         }

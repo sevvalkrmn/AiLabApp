@@ -2,6 +2,7 @@ package com.ktun.ailabapp.domain.repository
 
 import com.ktun.ailabapp.data.model.UserProject
 import com.ktun.ailabapp.data.remote.dto.request.AddMemberRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.request.CreateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.response.MyProjectsResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse
@@ -19,6 +20,8 @@ interface IProjectRepository {
     suspend fun removeMember(projectId: String, userId: String): NetworkResult<Unit>
     suspend fun deleteProject(projectId: String): NetworkResult<Unit>
     suspend fun transferOwnership(projectId: String, currentCaptainId: String, newCaptainId: String): NetworkResult<Unit>
+    suspend fun updateProject(projectId: String, request: UpdateProjectRequest): NetworkResult<ProjectDetailResponse>
+    suspend fun updateMemberRole(projectId: String, userId: String, role: String): NetworkResult<Unit>
     fun clearCache()
     fun invalidateProjectDetail(projectId: String)
 }

@@ -50,6 +50,7 @@ fun UserDetailBottomSheet(
     var showStatusDialog by remember { mutableStateOf(false) }
     var showCardDialog by remember { mutableStateOf(false) }
     var showStatsDialog by remember { mutableStateOf(false) }
+    var showRolesDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -101,6 +102,7 @@ fun UserDetailBottomSheet(
                 onEditInfo = { showEditInfoDialog = true },
                 onRegisterCard = { showCardDialog = true },
                 onLabStats = { showStatsDialog = true },
+                onSystemRoles = { showRolesDialog = true },
                 onDeleteAccount = {
                     onDeleteClick(user.id) // ✅ BAĞLA
                 }
@@ -131,6 +133,9 @@ fun UserDetailBottomSheet(
     }
     if (showCardDialog) {
         RegisterCardDialog(user = user, onDismiss = { showCardDialog = false })
+    }
+    if (showRolesDialog) {
+        UserRolesDialog(user = user, onDismiss = { showRolesDialog = false }, onChanged = onUserUpdated)
     }
     if (showStatsDialog) {
         UserLabStatsDialog(user = user, onDismiss = { showStatsDialog = false })
@@ -354,6 +359,7 @@ private fun ActionButtonsSection(
     onEditInfo: () -> Unit,
     onRegisterCard: () -> Unit,
     onLabStats: () -> Unit,
+    onSystemRoles: () -> Unit,
     onDeleteAccount: () -> Unit
 ) {
     Column(
@@ -436,7 +442,11 @@ private fun ActionButtonsSection(
                 onClick = onLabStats,
                 modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.weight(1f))
+            ActionButton(
+                text = "Sistem Rollerini Yönet",
+                onClick = onSystemRoles,
+                modifier = Modifier.weight(1f)
+            )
         }
 
         // Row 4

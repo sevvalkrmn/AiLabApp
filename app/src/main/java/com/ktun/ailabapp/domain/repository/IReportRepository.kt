@@ -23,6 +23,9 @@ interface IReportRepository {
         pdfBytes: ByteArray
     ): NetworkResult<ReportResponse>
 
+    /** Admin: raporu onaylar (3) ya da reddeder (4, gerekçe zorunlu). */
+    suspend fun reviewReport(reportId: String, approve: Boolean, reason: String?): NetworkResult<ReportResponse>
+
     /** Rapor PDF'i için imzalı indirme bağlantısı */
     suspend fun getDownloadUrl(reportId: String): NetworkResult<String>
 }

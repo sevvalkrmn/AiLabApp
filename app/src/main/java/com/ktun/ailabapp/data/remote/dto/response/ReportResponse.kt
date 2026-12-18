@@ -25,7 +25,13 @@ data class ReportTargetProject(
     @SerializedName("projectId") val projectId: String = "",
     @SerializedName("projectName") val projectName: String = "",
     @SerializedName("penaltyApplied") val penaltyApplied: Boolean = false,
-    @SerializedName("hasSubmitted") val hasSubmitted: Boolean = false
+    @SerializedName("hasSubmitted") val hasSubmitted: Boolean = false,
+    /**
+     * Sözleşme bu projenin aktif rapor id'sini belgelemiyor. Sunucu gönderirse onay/red ve PDF
+     * açma butonları görünür; göndermezse bu alan null kalır ve butonlar gizlenir.
+     */
+    @SerializedName(value = "reportId", alternate = ["submittedReportId", "activeReportId", "latestReportId"])
+    val reportId: String? = null
 )
 
 /** ReportStatus: 0=Draft, 1=Submitted, 2=UnderReview, 3=Approved, 4=Rejected, 5=Expired */

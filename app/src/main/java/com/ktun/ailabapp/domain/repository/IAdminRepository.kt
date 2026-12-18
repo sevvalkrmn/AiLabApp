@@ -22,6 +22,9 @@ interface IAdminRepository {
     suspend fun updateRole(roleId: String, description: String?): NetworkResult<String>
     suspend fun deleteRole(roleId: String): NetworkResult<String>
 
+    suspend fun assignRole(userId: String, roleName: String): NetworkResult<String>
+    suspend fun removeRole(userId: String, roleName: String): NetworkResult<String>
+
     // 8.5
     suspend fun registerCard(userId: String, cardUid: String): NetworkResult<String>
     suspend fun getUserRoomStats(userId: String): NetworkResult<JsonObject>

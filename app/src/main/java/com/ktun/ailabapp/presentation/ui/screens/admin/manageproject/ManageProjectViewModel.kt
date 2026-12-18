@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ktun.ailabapp.data.model.User
 import com.ktun.ailabapp.data.remote.dto.request.AddMemberRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectMember
 import com.ktun.ailabapp.domain.repository.IProjectRepository
@@ -23,9 +24,12 @@ data class ManageProjectState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val availableUsers: List<User> = emptyList(),
+    val allUsers: List<User> = emptyList(),
     val showAddMemberDialog: Boolean = false,
     val memberToRemove: ProjectMember? = null,
     val showDeleteDialog: Boolean = false,
+    val showEditDialog: Boolean = false,
+    val memberToChangeRole: ProjectMember? = null,
     val isProcessing: Boolean = false,
     val message: String? = null,
     val isDeleted: Boolean = false
@@ -137,6 +141,74 @@ class ManageProjectViewModel @Inject constructor(
                 }
                 is NetworkResult.Error -> _state.update {
                     it.copy(isProcessing = false, memberToRemove = null, message = result.message)
+                }
+                else -> _state.update { it.copy(isProcessing = false) }
+            }
+        }
+    }
+
+    // --- Proje düzenleme ----------------------------------------------------
+
+    fun showEditDialog() {
+        _state.update { it.copy(showEditDialog = true) }
+        // Sorumlu seçimi için tüm kullanıcılar (üye olmayanlar dahil) gerekir.
+        viewModelScope.launch {
+            when (val result = userRepository.getAllUsersAllPages()) {
+                is NetworkResult.Success -> _state.update { it.copy(allUsers = result.data.orEmpty()) }
+                is NetworkResult.Error -> _state.update { it.copy(message = result.message) }
+                else -> {}
+            }
+        }
+    }
+
+    fun hideEditDialog() { _state.update { it.copy(showEditDialog = false) } }
+
+    /** Yalnızca değişen alanlar gönderilir. [responsibleId] null ise sorumlu kaldırılır. */
+    fun saveProject(name: String, description: String, responsibleId: String?) {
+        val project = _state.value.project ?: return
+        val newName = name.trim().takeIf { it.isNotEmpty() && it != project.name }
+        val newDescription = description.trim().takeIf { it != project.description.orEmpty() }
+        val responsibleChanged = responsibleId != project.responsible
+        if (newName == null && newDescription == null && !responsibleChanged) {
+            _state.update { it.copy(showEditDialog = false, message = "Değişiklik yok") }
+            return
+        }
+        val request = UpdateProjectRequest(
+            name = newName,
+            description = newDescription,
+            responsible = if (responsibleChanged && responsibleId != null) responsibleId else null,
+            clearResponsible = if (responsibleChanged && responsibleId == null) true else null
+        )
+        viewModelScope.launch {
+            _state.update { it.copy(isProcessing = true) }
+            when (val result = projectRepository.updateProject(projectId, request)) {
+                is NetworkResult.Success -> {
+                    _state.update { it.copy(isProcessing = false, showEditDialog = false, message = "Proje güncellendi") }
+                    reloadFromServer()
+                }
+                is NetworkResult.Error -> _state.update { it.copy(isProcessing = false, message = result.message) }
+                else -> _state.update { it.copy(isProcessing = false) }
+            }
+        }
+    }
+
+    // --- Üye rolü değiştirme -----------------------------------------------
+
+    fun askChangeRole(member: ProjectMember) { _state.update { it.copy(memberToChangeRole = member) } }
+    fun cancelChangeRole() { _state.update { it.copy(memberToChangeRole = null) } }
+
+    fun confirmChangeRole() {
+        val member = _state.value.memberToChangeRole ?: return
+        val newRole = if (member.role == "Captain") "Member" else "Captain"
+        viewModelScope.launch {
+            _state.update { it.copy(isProcessing = true) }
+            when (val result = projectRepository.updateMemberRole(projectId, member.userId, newRole)) {
+                is NetworkResult.Success -> {
+                    _state.update { it.copy(isProcessing = false, memberToChangeRole = null, message = "Rol güncellendi") }
+                    reloadFromServer()
+                }
+                is NetworkResult.Error -> _state.update {
+                    it.copy(isProcessing = false, memberToChangeRole = null, message = result.message)
                 }
                 else -> _state.update { it.copy(isProcessing = false) }
             }

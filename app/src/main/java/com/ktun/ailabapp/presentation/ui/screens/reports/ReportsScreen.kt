@@ -87,6 +87,22 @@ fun ReportsScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isAdmin) { viewModel.load(isAdmin) }
+    LaunchedEffect(uiState.openUrl) {
+        uiState.openUrl?.let { url ->
+            // İmzalı bağlantı yalnızca https olmalı; başka şema açılmaz.
+            if (url.startsWith("https://")) {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }.onFailure { Toast.makeText(context, "PDF açılamadı.", Toast.LENGTH_LONG).show() }
+            } else {
+                Toast.makeText(context, "Geçersiz indirme bağlantısı.", Toast.LENGTH_LONG).show()
+            }
+            viewModel.consumeOpenUrl()
+        }
+    }
     LaunchedEffect(uiState.message) {
         uiState.message?.let {
             Toast.makeText(context, it, Toast.LENGTH_LONG).show()
@@ -195,7 +211,11 @@ fun ReportsScreen(
                         ReportRequestCard(
                             request = request,
                             showUpload = canUpload,
-                            onUpload = { uploadTarget = request }
+                            onUpload = { uploadTarget = request },
+                            canReview = isAdmin && !canUpload,
+                            busy = uiState.isSubmitting,
+                            onOpenPdf = viewModel::openReportPdf,
+                            onReview = viewModel::reviewReport
                         )
                     }
                 }
@@ -224,8 +244,37 @@ private fun formatDate(iso: String?): String? {
 private fun ReportRequestCard(
     request: ReportRequestResponse,
     showUpload: Boolean,
-    onUpload: () -> Unit
+    onUpload: () -> Unit,
+    canReview: Boolean = false,
+    busy: Boolean = false,
+    onOpenPdf: (String) -> Unit = {},
+    onReview: (reportId: String, approve: Boolean, reason: String?) -> Unit = { _, _, _ -> }
 ) {
+    var rejectReportId by remember { mutableStateOf<String?>(null) }
+    var rejectReason by remember { mutableStateOf("") }
+    rejectReportId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { rejectReportId = null },
+            title = { Text("Raporu reddet") },
+            text = {
+                OutlinedTextField(
+                    value = rejectReason,
+                    onValueChange = { if (it.length <= 1000) rejectReason = it },
+                    label = { Text("Gerekçe (zorunlu)") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = rejectReason.isNotBlank() && !busy,
+                    onClick = { onReview(id, false, rejectReason); rejectReportId = null; rejectReason = "" },
+                    colors = reportTextButtonColors()
+                ) { Text("Reddet") }
+            },
+            dismissButton = { TextButton(onClick = { rejectReportId = null }, colors = reportTextButtonColors()) { Text("Vazgeç") } }
+        )
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -274,6 +323,14 @@ private fun ReportRequestCard(
                     else -> "Bekliyor"
                 }
                 Text("• ${target.projectName}: $state", style = MaterialTheme.typography.bodySmall)
+                val reportId = target.reportId
+                if (canReview && target.hasSubmitted && !reportId.isNullOrBlank()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { onOpenPdf(reportId) }, colors = reportTextButtonColors()) { Text("PDF'i Aç") }
+                        TextButton(onClick = { onReview(reportId, true, null) }, enabled = !busy, colors = reportTextButtonColors()) { Text("Onayla") }
+                        TextButton(onClick = { rejectReportId = reportId }, enabled = !busy, colors = reportTextButtonColors()) { Text("Reddet") }
+                    }
+                }
             }
             if (showUpload) {
                 Spacer(Modifier.height(4.dp))

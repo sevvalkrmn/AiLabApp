@@ -4,6 +4,7 @@ import com.ktun.ailabapp.util.serverMessageOrNull
 import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.TaskApi
 import com.ktun.ailabapp.data.remote.dto.request.CreateTaskRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateTaskRequest
 import com.ktun.ailabapp.data.remote.dto.request.UpdateTaskStatusRequest
 import com.ktun.ailabapp.data.remote.dto.response.TaskHistory
 import com.ktun.ailabapp.data.remote.dto.response.TaskResponse
@@ -167,6 +168,43 @@ class TaskRepository @Inject constructor(
         }
     }
 
+    override suspend fun updateTask(
+        taskId: String,
+        title: String?,
+        description: String?,
+        assigneeId: String?,
+        dueDate: String?
+    ): NetworkResult<TaskResponse> = withContext(Dispatchers.IO) {
+        try {
+            val response = taskApi.updateTask(
+                taskId,
+                UpdateTaskRequest(
+                    title = title,
+                    description = description,
+                    status = null, // Durum değişimi puanlamayı tetiklemediği için bilerek PUT /status kullanılıyor
+                    assigneeId = assigneeId,
+                    dueDate = dueDate
+                )
+            )
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                myTasksCache.clear()
+                NetworkResult.Success(body)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Bu görevi düzenleme yetkiniz yok."
+                        404 -> "Görev bulunamadı."
+                        else -> "Görev güncellenemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
     override suspend fun deleteTask(taskId: String): NetworkResult<Unit> = withContext(Dispatchers.IO) {
         try {
             val response = taskApi.deleteTask(taskId)
@@ -197,6 +235,7 @@ class TaskRepository @Inject constructor(
                 "Todo" -> 0
                 "InProgress" -> 1
                 "Done" -> 2
+                "Cancelled" -> 3
                 else -> 0
             }
 

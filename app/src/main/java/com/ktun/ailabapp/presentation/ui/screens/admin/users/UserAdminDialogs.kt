@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -190,6 +191,53 @@ fun UserLabStatsDialog(
                     Text(user.fullName, color = MaterialTheme.colorScheme.onSurface)
                     Text("Toplam süre: ${state.stats!!.str("totalTimeSpent") ?: "-"}", color = MaterialTheme.colorScheme.onSurface)
                     Text("Son giriş: ${state.stats!!.str("lastEntryDate") ?: "Henüz giriş yok"}", color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } }
+    )
+}
+
+/** Sistem rollerini (Admin, Member...) kullanıcıya atar veya kaldırır. */
+@Composable
+fun UserRolesDialog(
+    user: User,
+    onDismiss: () -> Unit,
+    onChanged: () -> Unit,
+    viewModel: UserAdminViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(user.id) { viewModel.loadRoles(user.roles) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Sistem Rolleri") },
+        text = {
+            when {
+                state.rolesLoading -> CircularProgressIndicator()
+                state.rolesError != null -> Text(state.rolesError!!, color = MaterialTheme.colorScheme.error)
+                else -> Column {
+                    Text(
+                        "${user.fullName} için rolleri işaretleyin. Değişiklik anında uygulanır.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    state.allRoles.forEach { role ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = role in state.userRoles,
+                                enabled = !state.isBusy,
+                                onCheckedChange = { checked ->
+                                    viewModel.setRole(user.id, role, checked) { ok, message ->
+                                        toast(context, message)
+                                        if (ok) onChanged()
+                                    }
+                                }
+                            )
+                            Text(role, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
                 }
             }
         },

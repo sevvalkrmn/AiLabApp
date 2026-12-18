@@ -4,6 +4,9 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.ktun.ailabapp.data.remote.api.AdminApi
+import com.ktun.ailabapp.data.remote.api.RoleApi
+import com.ktun.ailabapp.data.remote.dto.request.AssignRoleRequest
+import com.ktun.ailabapp.data.remote.dto.request.RemoveRoleRequest
 import com.ktun.ailabapp.data.remote.dto.request.CreateFirebaseUserRequest
 import com.ktun.ailabapp.data.remote.dto.request.CreateRoleRequest
 import com.ktun.ailabapp.data.remote.dto.request.RegisterCardRequest
@@ -28,7 +31,8 @@ import javax.inject.Singleton
 
 @Singleton
 class AdminRepository @Inject constructor(
-    private val adminApi: AdminApi
+    private val adminApi: AdminApi,
+    private val roleApi: RoleApi
 ) : IAdminRepository {
 
     private companion object {
@@ -92,6 +96,27 @@ class AdminRepository @Inject constructor(
 
     override suspend fun deleteRole(roleId: String): NetworkResult<String> =
         messageCall("Rol silinemedi", "Rol silindi.") { adminApi.deleteRole(roleId) }
+
+    override suspend fun assignRole(userId: String, roleName: String): NetworkResult<String> =
+        roleCall("Rol atanamadı", "Rol atandı.") { roleApi.assignRole(AssignRoleRequest(userId, roleName)) }
+
+    override suspend fun removeRole(userId: String, roleName: String): NetworkResult<String> =
+        roleCall("Rol kaldırılamadı", "Rol kaldırıldı.") { roleApi.removeRole(RemoveRoleRequest(userId, roleName)) }
+
+    private suspend fun roleCall(
+        fallback: String,
+        successMessage: String,
+        call: suspend () -> Response<Unit>
+    ): NetworkResult<String> = guarded(fallback) {
+        val response = call()
+        if (response.isSuccessful) NetworkResult.Success(successMessage)
+        else NetworkResult.Error(
+            serverMessageOrNull(response.errorBody()?.string()) ?: when (response.code()) {
+                400, 404, 409 -> fallback
+                else -> httpStatusMessage(response.code())
+            }
+        )
+    }
 
     // ---- 8.5 ----
 

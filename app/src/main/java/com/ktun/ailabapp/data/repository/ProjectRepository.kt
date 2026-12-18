@@ -10,6 +10,8 @@ import com.ktun.ailabapp.data.remote.api.ProjectApi
 import com.ktun.ailabapp.data.remote.dto.request.AddMemberRequest
 import com.ktun.ailabapp.data.remote.dto.request.CreateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.request.TransferOwnershipRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateMemberRoleRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.response.MyProjectsResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectMember
@@ -460,6 +462,59 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             return@withContext NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun updateProject(
+        projectId: String,
+        request: UpdateProjectRequest
+    ): NetworkResult<ProjectDetailResponse> = withContext(Dispatchers.IO) {
+        try {
+            val response = projectApi.updateProject(projectId, request)
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                myProjectsCache.clear()
+                invalidateProjectDetail(projectId)
+                NetworkResult.Success(body)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Projeyi düzenleme yetkiniz yok"
+                        404 -> "Proje bulunamadı"
+                        else -> "Proje güncellenemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun updateMemberRole(
+        projectId: String,
+        userId: String,
+        role: String
+    ): NetworkResult<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val response = projectApi.updateMemberRole(projectId, userId, UpdateMemberRoleRequest(role))
+            if (response.isSuccessful) {
+                membersCacheMap.remove(projectId)
+                myProjectsCache.clear()
+                invalidateProjectDetail(projectId)
+                NetworkResult.Success(Unit)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Üye rolünü değiştirme yetkiniz yok"
+                        409 -> "Projede en fazla bir kaptan olabilir"
+                        else -> "Üye rolü değiştirilemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

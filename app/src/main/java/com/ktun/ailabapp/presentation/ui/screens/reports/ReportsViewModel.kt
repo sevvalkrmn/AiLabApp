@@ -26,7 +26,9 @@ data class ReportsUiState(
     val isSubmitting: Boolean = false,
     val error: String? = null,
     /** Tek seferlik kullanıcı mesajı (Toast); gösterildikten sonra consumeMessage() çağrılır */
-    val message: String? = null
+    val message: String? = null,
+    /** PDF bağlantısı hazır olunca ekran tarayıcıda açar, sonra temizler. */
+    val openUrl: String? = null
 )
 
 @HiltViewModel
@@ -144,6 +146,37 @@ class ReportsViewModel @Inject constructor(
             }
         }
     }
+
+    /** Admin: raporu onaylar/reddeder, ardından listeyi yeniler. */
+    fun reviewReport(reportId: String, approve: Boolean, reason: String?) {
+        if (!approve && reason.isNullOrBlank()) {
+            _uiState.update { it.copy(message = "Reddetmek için gerekçe yazın.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true) }
+            when (val result = reportRepository.reviewReport(reportId, approve, reason)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isSubmitting = false, message = if (approve) "Rapor onaylandı." else "Rapor reddedildi.") }
+                    load(isAdmin = true)
+                }
+                is NetworkResult.Error -> _uiState.update { it.copy(isSubmitting = false, message = result.message) }
+                is NetworkResult.Loading -> {}
+            }
+        }
+    }
+
+    fun openReportPdf(reportId: String) {
+        viewModelScope.launch {
+            when (val result = reportRepository.getDownloadUrl(reportId)) {
+                is NetworkResult.Success -> _uiState.update { it.copy(openUrl = result.data) }
+                is NetworkResult.Error -> _uiState.update { it.copy(message = result.message) }
+                is NetworkResult.Loading -> {}
+            }
+        }
+    }
+
+    fun consumeOpenUrl() = _uiState.update { it.copy(openUrl = null) }
 
     fun showMessage(text: String) = _uiState.update { it.copy(message = text) }
 
