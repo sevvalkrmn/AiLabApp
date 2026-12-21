@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
  * ============================================================================
  *  MATERIAL 3 ÇEKİRDEK RENK ŞEMASI (Color Roles)
  * ============================================================================
- *  Seed (marka) rengi: #07137F — Material 3 HCT renk uzayından türetilmiştir
+ *  Seed (marka) rengi: #060B52 — Material 3 HCT renk uzayından türetilmiştir
  *  (bkz. Material Theme Builder / material-color-utilities).
  *
  *  "primary" rolü, standart "TonalSpot" varyantının uyguladığı ton/doygunluk
@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Color
  */
 
 // --- Light color scheme ---
-val Md3LightPrimary = Color(0xFF07137F)
+val Md3LightPrimary = Color(0xFF060B52)
 val Md3LightOnPrimary = Color(0xFFFFFFFF)
 val Md3LightPrimaryContainer = Color(0xFFDFE0FF)
 val Md3LightOnPrimaryContainer = Color(0xFF000766)
@@ -44,9 +44,9 @@ val Md3LightError = Color(0xFFBA1A1A)
 val Md3LightOnError = Color(0xFFFFFFFF)
 val Md3LightErrorContainer = Color(0xFFFFDAD6)
 val Md3LightOnErrorContainer = Color(0xFF93000A)
-val Md3LightBackground = Color(0xFFFBF8FF)
+val Md3LightBackground = Color(0xFFFFFFFF)
 val Md3LightOnBackground = Color(0xFF1B1B21)
-val Md3LightSurface = Color(0xFFFBF8FF)
+val Md3LightSurface = Color(0xFFFFFFFF)
 val Md3LightOnSurface = Color(0xFF1B1B21)
 val Md3LightSurfaceVariant = Color(0xFFE3E1EC)
 val Md3LightOnSurfaceVariant = Color(0xFF46464F)
@@ -57,7 +57,7 @@ val Md3LightInverseSurface = Color(0xFF303036)
 val Md3LightInverseOnSurface = Color(0xFFF2EFF7)
 val Md3LightInversePrimary = Color(0xFF2536D8) // koyu temanın primary'si
 val Md3LightSurfaceDim = Color(0xFFDBD9E0)
-val Md3LightSurfaceBright = Color(0xFFFBF8FF)
+val Md3LightSurfaceBright = Color(0xFFFFFFFF)
 val Md3LightSurfaceContainerLowest = Color(0xFFFFFFFF)
 val Md3LightSurfaceContainerLow = Color(0xFFF5F2FA)
 val Md3LightSurfaceContainer = Color(0xFFEFEDF4)
@@ -86,7 +86,7 @@ val Md3LightSurfaceContainerHighest = Color(0xFFE4E1E9)
  * kademeleri spec'te verilmediği için, aynı ailenin HCT tonlarından
  * (aynı hue/chroma, farklı tone) tutarlı biçimde türetildi.
  */
-val Md3DarkPrimary = Color(0xFF360185)
+val Md3DarkPrimary = Color(0xFF060B52)
 val Md3DarkOnPrimary = Color(0xFFFFFFFF)
 val Md3DarkPrimaryContainer = Color(0xFF19269F) // = DarkPrimaryPressed (aynı mavi ailesinden koyu ton)
 val Md3DarkOnPrimaryContainer = Color(0xFFF5F6FF) // = DarkTextPrimary
@@ -113,7 +113,7 @@ val Md3DarkOutlineVariant = Color(0xFF323A5A)
 val Md3DarkScrim = Color(0xFF000000)
 val Md3DarkInverseSurface = Color(0xFFE4E1E9)
 val Md3DarkInverseOnSurface = Color(0xFF303036)
-val Md3DarkInversePrimary = Color(0xFF07137F) // açık temanın primary'si (marka rengi)
+val Md3DarkInversePrimary = Color(0xFF060B52) // açık temanın primary'si (marka rengi)
 val Md3DarkSurfaceDim = Color(0xFF090D24) // = DarkBackground
 val Md3DarkSurfaceBright = Color(0xFF222849)
 val Md3DarkSurfaceContainerLowest = Color(0xFF050B2C)
@@ -195,7 +195,7 @@ val Md3RankBronze = Color(0xFFB8860B)
 
 // Uygulama ana renkleri
 @Deprecated("MD3 geçişi: MaterialTheme.colorScheme.primary kullanın")
-val PrimaryBlue = Color(0xFF07137F)
+val PrimaryBlue = Color(0xFF060B52)
 @Deprecated("MD3 geçişi: MaterialTheme.colorScheme.secondary kullanın")
 val SecondaryBlue = Color(0xFF0D24D8)
 @Deprecated("MD3 geçişi: MaterialTheme.colorScheme.background kullanın")

@@ -35,7 +35,7 @@ data class AnnouncementDetailResponse(
     @SerializedName("content") val content: String,
     @SerializedName("scope") val scope: Int,
     @SerializedName("createdAt") val createdAt: String,
-    @SerializedName("createdBy") val createdBy: String,
+    @SerializedName("createdBy") val createdBy: String? = null,
     @SerializedName("createdByName") val createdByName: String?,
     @SerializedName("createdByEmail") val createdByEmail: String?,
     @SerializedName("announcementProjects") val announcementProjects: List<AnnouncementProject>?,

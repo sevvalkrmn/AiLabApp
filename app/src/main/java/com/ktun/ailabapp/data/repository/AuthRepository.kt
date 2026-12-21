@@ -1,6 +1,8 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import android.net.Uri
+import com.google.gson.Gson
 import com.ktun.ailabapp.data.local.datastore.PreferencesManager
 import com.ktun.ailabapp.data.remote.api.AuthApi
 import com.ktun.ailabapp.data.remote.dto.request.FirebaseLoginRequest
@@ -15,6 +17,7 @@ import com.ktun.ailabapp.util.CacheEntry
 import com.ktun.ailabapp.util.FirebaseAuthManager
 import com.ktun.ailabapp.util.FirebaseStorageHelper
 import com.ktun.ailabapp.util.Logger
+import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.util.NetworkResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -106,7 +109,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error(errorMessage)
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -127,17 +130,25 @@ class AuthRepository @Inject constructor(
 
             completeRegistration(idToken, fullName, surname, username, email, schoolNumber, phone)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
     override suspend fun logout() {
+        // Sunucu çağrıları token hâlâ geçerliyken yapılmalı: önce FCM token'ı sil,
+        // sonra sunucu logout, en son Firebase signOut. Biri hata verse de diğerleri çalışır.
         try {
             notificationRepository.unregisterFcmToken()
-            authManager.signOut()
+        } catch (e: Exception) {
+            Logger.e("Çıkışta FCM token silinemedi", e, "AuthRepository")
+        }
+        try {
             authApi.logout()
         } catch (e: Exception) {
-            // Ignore
+            Logger.e("Çıkışta sunucu logout başarısız", e, "AuthRepository")
+        }
+        try {
+            authManager.signOut()
         } finally {
             clearCache()
             projectRepository.clearCache()
@@ -160,9 +171,15 @@ class AuthRepository @Inject constructor(
             val request = FirebaseLoginRequest(idToken = idToken)
             val response = authApi.loginFirebase(request)
 
+            // API-Contract.md §10: 202 Accepted ve 403 (Pending/Inactive) "giriş başarılı" değildir.
+            blockedLoginResult(response.code(), response.body(), response)?.let { blocked ->
+                authManager.signOut()
+                return@withContext blocked
+            }
+
             if (response.isSuccessful && response.body() != null) {
                 val authResponse = response.body()!!
-                
+
                 val userId = authResponse.actualUserId
                 if (userId.isBlank()) {
                     return@withContext NetworkResult.Error("Backend hatası: Kullanıcı ID eksik")
@@ -186,7 +203,35 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Giriş başarısız: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    /**
+     * login-firebase yanıtı hesabın henüz kullanılamadığını söylüyorsa kullanıcıya gösterilecek
+     * mesajı döner, normal girişse null.
+     */
+    private fun blockedLoginResult(
+        code: Int,
+        body: AuthResponse?,
+        response: retrofit2.Response<AuthResponse>
+    ): NetworkResult.AccountBlocked? {
+        if (code != 202 && code != 403 && body?.requiresApproval != true) return null
+
+        val status = body?.status ?: if (!response.isSuccessful) {
+            try {
+                Gson().fromJson(response.errorBody()?.string(), AuthResponse::class.java)?.status
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+
+        return when {
+            code == 202 || body?.requiresApproval == true || status.equals("Pending", ignoreCase = true) ->
+                NetworkResult.AccountBlocked(BlockedReason.PENDING, "Hesabınız admin onayı bekliyor. Onaylandığında giriş yapabilirsiniz.")
+            status.equals("Inactive", ignoreCase = true) ->
+                NetworkResult.AccountBlocked(BlockedReason.INACTIVE, "Hesabınız devre dışı. Lütfen yönetici ile iletişime geçin.")
+            else -> NetworkResult.AccountBlocked(BlockedReason.FORBIDDEN, "Bu hesapla giriş yapma yetkiniz yok.")
         }
     }
 
@@ -198,24 +243,45 @@ class AuthRepository @Inject constructor(
                 return@withContext NetworkResult.Error(reauthResult.exceptionOrNull()?.message ?: "Kimlik doğrulama başarısız")
             }
 
-            // 2. Firebase Update
-            val firebaseUpdateResult = authManager.updateEmail(newEmail)
-            if (firebaseUpdateResult.isFailure) {
-                return@withContext NetworkResult.Error(firebaseUpdateResult.exceptionOrNull()?.message ?: "Firebase güncelleme hatası")
+            // 2. Yeni adrese doğrulama e-postası gönder. Firebase e-postayı, kullanıcı
+            // bağlantıya tıklayana kadar değiştirmez; backend senkronu bu yüzden burada
+            // yapılmaz, profil yüklenirken syncEmailWithFirebase ile yapılır.
+            val verifyResult = authManager.verifyBeforeUpdateEmail(newEmail)
+            if (verifyResult.isFailure) {
+                return@withContext NetworkResult.Error(verifyResult.exceptionOrNull()?.message ?: "Doğrulama e-postası gönderilemedi")
             }
 
-            // 3. Backend Sync
-            val request = UpdateEmailRequest(newEmail = newEmail)
-            val response = authApi.updateEmail(request)
-
-            if (response.isSuccessful) {
-                profileCache = null
-                NetworkResult.Success(Unit)
-            } else {
-                NetworkResult.Error("Backend senkronizasyon hatası: ${response.code()}")
-            }
+            NetworkResult.Success(Unit)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    // Kullanıcı yeni adresini doğruladıysa Firebase'deki e-posta değişmiştir; backend'i
+    // (PUT /api/profile/update-email) buna eşitle. Aynı adres için yalnızca bir kez denenir.
+    @Volatile private var emailSyncAttemptedFor: String? = null
+
+    private suspend fun syncEmailWithFirebase(profile: ProfileResponse): ProfileResponse {
+        // Önce Firebase kullanıcısını tazele: doğrulama bağlantısına tıklandıysa e-posta ancak
+        // reload() sonrası değişmiş görünür.
+        val user = authManager.reloadCurrentUser() ?: return profile
+        val firebaseEmail = user.email?.takeIf { it.isNotBlank() } ?: return profile
+        if (firebaseEmail.equals(profile.email, ignoreCase = true)) return profile
+        // Backend, Firebase'de doğrulanmamış e-postayı 401 ile reddeder: hiç denemeden geç.
+        if (!user.isEmailVerified) return profile
+        // Aynı adres için süreç başına tek deneme: başarısız olursa her profil yüklemesinde tekrarlama.
+        if (firebaseEmail == emailSyncAttemptedFor) return profile
+        emailSyncAttemptedFor = firebaseEmail
+
+        // Backend e-postayı token'daki claim'lerden doğrular; eski token'da yeni adres yoktur.
+        authManager.forceRefreshIdToken()
+
+        return try {
+            val response = authApi.updateEmail(UpdateEmailRequest(newEmail = firebaseEmail))
+            if (response.isSuccessful) profile.copy(email = firebaseEmail) else profile
+        } catch (e: Exception) {
+            Logger.e("E-posta senkronizasyonu başarısız", e, "AuthRepository")
+            profile
         }
     }
 
@@ -235,7 +301,7 @@ class AuthRepository @Inject constructor(
 
             NetworkResult.Success(Unit)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen bir hata oluştu")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -251,7 +317,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Telefon güncelleme hatası: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -270,7 +336,7 @@ class AuthRepository @Inject constructor(
                         NetworkResult.Error("Oturum süresi doldu")
                     }
                     response.isSuccessful && response.body() != null -> {
-                        val profile = response.body()!!
+                        val profile = syncEmailWithFirebase(response.body()!!)
                         profileCache = CacheEntry(profile)
                         NetworkResult.Success(profile)
                     }
@@ -279,7 +345,7 @@ class AuthRepository @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
     }
@@ -306,7 +372,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Profil fotoğrafı güncellenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -322,7 +388,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Avatar seçimi başarısız")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -339,7 +405,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Avatarlar yüklenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -356,7 +422,7 @@ class AuthRepository @Inject constructor(
                 NetworkResult.Error("Leaderboard yüklenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

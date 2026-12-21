@@ -13,7 +13,7 @@ data class TaskResponse(
     val description: String? = null,
 
     @SerializedName("status")
-    public val _status: Int = 0,  // ← Backend'den 0, 1, 2 geliyor
+    public val _status: Int = 0,  // ← Backend'den 0..3 geliyor (0=Todo, 1=InProgress, 2=Done, 3=Cancelled)
 
     @SerializedName("projectId")
     val projectId: String? = null,
@@ -24,8 +24,16 @@ data class TaskResponse(
     @SerializedName("assignedTo")
     val assignedTo: AssignedUser? = null,
 
+    @SerializedName("assigneeId")
+    val assigneeId: String? = null,
     @SerializedName("assigneeName")
     val assigneeName: String? = null,
+    @SerializedName("createdBy")
+    val createdBy: String? = null,
+    @SerializedName("createdByName")
+    val createdByName: String? = null,
+    @SerializedName("completedAt")
+    val completedAt: String? = null,
 
     @SerializedName("dueDate")
     val dueDate: String? = null,
@@ -45,6 +53,7 @@ data class TaskResponse(
             0 -> "Todo"
             1 -> "InProgress"
             2 -> "Done"
+            3 -> "Cancelled"
             else -> "Todo"
         }
 

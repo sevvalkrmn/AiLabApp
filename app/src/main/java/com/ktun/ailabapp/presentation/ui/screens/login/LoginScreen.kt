@@ -31,6 +31,7 @@ import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButton
 import com.ktun.ailabapp.presentation.ui.components.buttons.AiLabButtonVariant
 import com.ktun.ailabapp.presentation.ui.components.inputs.AiLabTextField
 import com.ktun.ailabapp.ui.theme.AiLabTheme
+import com.ktun.ailabapp.util.BlockedReason
 import com.ktun.ailabapp.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,7 +39,8 @@ import com.ktun.ailabapp.ui.theme.AppSpacing
 fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
     onLoginSuccess: () -> Unit = {},
-    onNavigateToRegister: () -> Unit = {}
+    onNavigateToRegister: () -> Unit = {},
+    onAccountBlocked: (BlockedReason) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -143,7 +145,7 @@ fun LoginScreen(
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
-                        onDone = { viewModel.login(onSuccess = onLoginSuccess) }
+                        onDone = { viewModel.login(onSuccess = onLoginSuccess, onAccountBlocked = onAccountBlocked) }
                     )
                 )
             }
@@ -210,7 +212,7 @@ fun LoginScreen(
 
             AiLabButton(
                 text = "Giriş Yap",
-                onClick = { viewModel.login(onSuccess = onLoginSuccess) },
+                onClick = { viewModel.login(onSuccess = onLoginSuccess, onAccountBlocked = onAccountBlocked) },
                 isLoading = uiState.isLoading,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.padding(horizontal = AppSpacing.xxxl)

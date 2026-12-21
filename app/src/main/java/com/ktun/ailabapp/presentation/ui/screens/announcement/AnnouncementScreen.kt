@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,7 +50,8 @@ fun AnnouncementScreen(
     onNavigateToProjects: () -> Unit = {},
     onNavigateToChat: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
-    announcementViewModel: AnnouncementViewModel
+    announcementViewModel: AnnouncementViewModel,
+    initialAnnouncementId: String? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -88,7 +90,23 @@ fun AnnouncementScreen(
 
     var selectedAnnouncement by remember { mutableStateOf<Announcement?>(null) }
 
-    selectedAnnouncement?.let { announcement ->
+    // Bildirimden gelindiyse ilgili duyurunun detayını bir kez aç (liste yüklenince)
+    var initialHandled by rememberSaveable(initialAnnouncementId) { mutableStateOf(false) }
+    LaunchedEffect(initialAnnouncementId, uiState.announcements, uiState.isLoading) {
+        if (initialHandled || initialAnnouncementId.isNullOrBlank()) return@LaunchedEffect
+        val target = uiState.announcements.find { it.id == initialAnnouncementId }
+        if (target != null) {
+            selectedAnnouncement = target
+            initialHandled = true
+        } else if (!uiState.isLoading && uiState.announcements.isNotEmpty()) {
+            // Liste yüklendi ama duyuru yok (silinmiş olabilir): sadece listeyi göster
+            initialHandled = true
+        }
+    }
+
+    // Detay yüklendikçe listedeki güncel kopya gösterilsin (seçilen kopya önizleme olabilir)
+    selectedAnnouncement?.let { selected ->
+        val announcement = uiState.announcements.find { it.id == selected.id } ?: selected
         LaunchedEffect(announcement.id) {
             viewModel.loadAnnouncementDetail(announcement.id)
         }

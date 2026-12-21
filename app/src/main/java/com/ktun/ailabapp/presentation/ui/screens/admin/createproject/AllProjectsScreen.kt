@@ -2,6 +2,7 @@
 
 package com.ktun.ailabapp.presentation.ui.screens.admin.createproject
 
+import com.ktun.ailabapp.ui.theme.AiLabTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -115,7 +116,7 @@ private fun ProjectItem(
             Text(
                 text = project.name,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = AiLabTheme.headlineColor
             )
 
             Spacer(Modifier.height(8.dp))

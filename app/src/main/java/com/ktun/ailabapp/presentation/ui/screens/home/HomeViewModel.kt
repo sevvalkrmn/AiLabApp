@@ -129,7 +129,7 @@ class HomeViewModel @Inject constructor(
         when (val result = taskRepository.getMyTasks(null)) {
             is NetworkResult.Success -> {
                 result.data?.let { allTasks ->
-                    val activeTasks = allTasks.filter { it.status != "Done" }
+                    val activeTasks = allTasks.filter { it.status != "Done" && it.status != "Cancelled" }
                     _uiState.value = _uiState.value.copy(currentTasks = activeTasks)
                 }
             }

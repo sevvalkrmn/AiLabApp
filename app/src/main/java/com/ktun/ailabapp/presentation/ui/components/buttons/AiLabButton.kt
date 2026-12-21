@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -86,7 +87,13 @@ fun AiLabButton(
             modifier = widthModifier,
             enabled = isEnabled,
             shape = shape,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+            // Koyu temada primary rengi zeminle aynı tonda olduğundan yazı okunmuyordu
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
+                    MaterialTheme.colorScheme.onSurface
+                else
+                    MaterialTheme.colorScheme.primary
+            ),
         ) { ButtonContent(text, isLoading, leadingIcon) }
 
         AiLabButtonVariant.Danger -> Button(

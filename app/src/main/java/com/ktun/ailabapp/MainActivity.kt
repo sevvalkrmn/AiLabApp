@@ -27,6 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.ktun.ailabapp.data.local.datastore.PreferencesManager
+import com.ktun.ailabapp.presentation.ui.screens.announcement.AnnouncementViewModel
 import com.ktun.ailabapp.presentation.ui.screens.navigation.NavGraph
 import com.ktun.ailabapp.presentation.ui.screens.navigation.Screen
 import com.ktun.ailabapp.presentation.ui.screens.splash.SplashScreen
@@ -56,6 +57,9 @@ class MainActivity : ComponentActivity() {
     lateinit var authManager: FirebaseAuthManager
 
     private val mainViewModel: MainViewModel by viewModels()
+
+    // NavGraph'taki hiltViewModel() ile aynı (Activity kapsamlı) örnek
+    private val announcementViewModel: AnnouncementViewModel by viewModels()
 
     private val _notificationEvent = MutableStateFlow<NotificationEvent?>(null)
 
@@ -186,8 +190,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             "announcement" -> {
-                // Duyuru bildirimi -> Duyurular sayfasina yonlendir
-                navController.navigate(Screen.Announcements.route)
+                // Duyuru bildirimi -> yeni duyurunun listede gorunmesi icin listeyi yenile,
+                // sonra Duyurular sayfasini ilgili duyurunun detayi acik sekilde ac
+                announcementViewModel.loadAnnouncements(forceReload = true)
+                navController.navigate(Screen.Announcements.createRoute(event.referenceId))
             }
             "auto_checkout_warning" -> {
                 // Lab uyarisi -> Home sayfasina yonlendir

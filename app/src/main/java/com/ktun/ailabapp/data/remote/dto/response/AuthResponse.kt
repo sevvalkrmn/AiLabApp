@@ -41,9 +41,31 @@ data class AuthResponse(
     val roles: List<String>? = null,
 
     @SerializedName("authProvider")
-    val authProvider: String? = null
+    val authProvider: String? = null,
+
+    // 202 Accepted / 403 yanıtlarında: "Pending" | "Inactive"
+    @SerializedName("status")
+    val status: String? = null,
+
+    @SerializedName("requiresApproval")
+    val requiresApproval: Boolean? = null,
+
+    @SerializedName("message")
+    val message: String? = null
 ) {
     // Helper property to get the actual ID regardless of field name
     val actualUserId: String
         get() = userId ?: id ?: ""
 }
+
+// GET /api/auth/me
+data class CurrentUserResponse(
+    @SerializedName("id")
+    val id: String = "",
+
+    @SerializedName("userName")
+    val userName: String? = null,
+
+    @SerializedName("email")
+    val email: String? = null
+)

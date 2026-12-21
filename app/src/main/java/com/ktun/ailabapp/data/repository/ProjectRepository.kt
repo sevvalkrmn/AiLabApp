@@ -2,15 +2,21 @@
 
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.serverMessageOrNull
+import com.ktun.ailabapp.util.httpStatusMessage
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.model.UserProject
 import com.ktun.ailabapp.data.remote.api.ProjectApi
 import com.ktun.ailabapp.data.remote.dto.request.AddMemberRequest
 import com.ktun.ailabapp.data.remote.dto.request.CreateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.request.TransferOwnershipRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateMemberRoleRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateProjectRequest
 import com.ktun.ailabapp.data.remote.dto.response.MyProjectsResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse
 import com.ktun.ailabapp.data.remote.dto.response.ProjectMember
 import com.ktun.ailabapp.data.remote.dto.response.toUserProject
+import com.ktun.ailabapp.data.remote.dto.response.withTaskStatistics
 import com.ktun.ailabapp.domain.repository.IProjectRepository
 import com.ktun.ailabapp.util.CacheEntry
 import com.ktun.ailabapp.util.Logger
@@ -64,7 +70,7 @@ class ProjectRepository @Inject constructor(
                     NetworkResult.Error("Oturum süresi doldu")
                 }
                 response.isSuccessful && response.body() != null -> {
-                    val projects = response.body()!!
+                    val projects = withUserRoles(response.body()!!, roleFilter)
                     myProjectsCache[cacheKey] = CacheEntry(projects)
                     Logger.d( "✅ Loaded ${projects.size} projects")
                     NetworkResult.Success(projects)
@@ -81,7 +87,38 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    /**
+     * Backend'in ProjectListDto'sunda userRole yok (yalnızca captainNames). Kullanıcının rolü şöyle bulunur:
+     * my-projects?roleFilter=Captain ile dönen proje id'leri "Captain", diğerleri "Member".
+     * Kaptan listesi alınamazsa userRole boş bırakılır (ekran isim eşleştirmesine döner).
+     */
+    private suspend fun withUserRoles(
+        projects: List<MyProjectsResponse>,
+        roleFilter: String?
+    ): List<MyProjectsResponse> {
+        val captainIds: Set<String> = when (roleFilter) {
+            "Captain" -> projects.map { it.id }.toSet()
+            "Member" -> emptySet()
+            else -> fetchCaptainProjectIds() ?: return projects
+        }
+        return projects.map { it.copy(userRole = if (it.id in captainIds) "Captain" else "Member") }
+    }
+
+    private suspend fun fetchCaptainProjectIds(): Set<String>? {
+        return try {
+            val response = projectApi.getMyProjects("Captain")
+            if (response.isSuccessful) {
+                response.body().orEmpty().map { it.id }.toSet()
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Logger.e("Kaptan projeleri alınamadı: ${e.message}", e)
+            null
         }
     }
 
@@ -107,7 +144,7 @@ class ProjectRepository @Inject constructor(
                 else -> NetworkResult.Error("Projeler yüklenemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -145,7 +182,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -172,7 +209,7 @@ class ProjectRepository @Inject constructor(
                     NetworkResult.Error("Proje bulunamadı")
                 }
                 response.isSuccessful && response.body() != null -> {
-                    val project = response.body()!!
+                    val project = response.body()!!.withTaskStatistics()
                     projectDetailCache[projectId] = CacheEntry(project)
                     Logger.d( "✅ Loaded project: ${project.name}")
                     NetworkResult.Success(project)
@@ -184,7 +221,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -228,7 +265,7 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -266,10 +303,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -292,7 +329,7 @@ class ProjectRepository @Inject constructor(
                     Logger.e( "Add Member 400 Error Body: $errorBody")
                     
                     if (!errorBody.isNullOrEmpty()) {
-                        NetworkResult.Error("Ekleme başarısız (400): $errorBody")
+                        NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Ekleme başarısız veya geçersiz istek (400)")
                     } else {
                         NetworkResult.Error("İşlem başarısız veya geçersiz istek (400)")
                     }
@@ -311,10 +348,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -342,7 +379,7 @@ class ProjectRepository @Inject constructor(
                     if (!errorBody.isNullOrEmpty()) {
                         // Eğer backend düz metin veya JSON içinde mesaj dönüyorsa onu kullanabiliriz.
                         // Basitçe errorBody'i döndürelim (veya JSON parse edilebilir)
-                        NetworkResult.Error("İşlem başarısız: $errorBody") 
+                        NetworkResult.Error(serverMessageOrNull(errorBody) ?: "İşlem başarısız (400)")
                     } else {
                         NetworkResult.Error("Kullanıcı projeden çıkarılamadı (400)")
                     }
@@ -360,10 +397,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -395,10 +432,10 @@ class ProjectRepository @Inject constructor(
             }
         } catch (e: HttpException) {
             Logger.e( "❌ HTTP Exception: ${e.code()}", e)
-            return@withContext NetworkResult.Error("HTTP ${e.code()}: ${e.message()}")
+            return@withContext NetworkResult.Error(httpStatusMessage(e.code()))
         } catch (e: Exception) {
             Logger.e( "❌ Exception: ${e.message}", e)
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -420,11 +457,64 @@ class ProjectRepository @Inject constructor(
                 }
                 else -> {
                     val errorBody = response.errorBody()?.string()
-                    NetworkResult.Error("Kaptan değişimi başarısız: ${response.code()} $errorBody")
+                    NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Kaptan değişimi başarısız (${response.code()})")
                 }
             }
         } catch (e: Exception) {
-            return@withContext NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            return@withContext NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun updateProject(
+        projectId: String,
+        request: UpdateProjectRequest
+    ): NetworkResult<ProjectDetailResponse> = withContext(Dispatchers.IO) {
+        try {
+            val response = projectApi.updateProject(projectId, request)
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                myProjectsCache.clear()
+                invalidateProjectDetail(projectId)
+                NetworkResult.Success(body)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Projeyi düzenleme yetkiniz yok"
+                        404 -> "Proje bulunamadı"
+                        else -> "Proje güncellenemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun updateMemberRole(
+        projectId: String,
+        userId: String,
+        role: String
+    ): NetworkResult<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val response = projectApi.updateMemberRole(projectId, userId, UpdateMemberRoleRequest(role))
+            if (response.isSuccessful) {
+                membersCacheMap.remove(projectId)
+                myProjectsCache.clear()
+                invalidateProjectDetail(projectId)
+                NetworkResult.Success(Unit)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Üye rolünü değiştirme yetkiniz yok"
+                        409 -> "Projede en fazla bir kaptan olabilir"
+                        else -> "Üye rolü değiştirilemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

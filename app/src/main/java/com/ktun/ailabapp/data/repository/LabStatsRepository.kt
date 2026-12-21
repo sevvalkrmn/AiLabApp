@@ -1,5 +1,7 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.httpStatusMessage
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.RoomsApi
 import com.ktun.ailabapp.data.remote.dto.request.ForceCheckoutRequest
 import com.ktun.ailabapp.data.remote.dto.request.UpdateAccessModeRequest
@@ -23,10 +25,10 @@ class LabStatsRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 NetworkResult.Success(response.body()!!)
             } else {
-                NetworkResult.Error(response.message() ?: "Bilinmeyen hata")
+                NetworkResult.Error(httpStatusMessage(response.code()))
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.localizedMessage ?: "Bağlantı hatası")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -36,10 +38,10 @@ class LabStatsRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 NetworkResult.Success(response.body()!!)
             } else {
-                NetworkResult.Error(response.message() ?: "Bilinmeyen hata")
+                NetworkResult.Error(httpStatusMessage(response.code()))
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.localizedMessage ?: "Bağlantı hatası")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -49,10 +51,10 @@ class LabStatsRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 NetworkResult.Success(response.body()!!)
             } else {
-                NetworkResult.Error(response.message() ?: "Bilinmeyen hata")
+                NetworkResult.Error(httpStatusMessage(response.code()))
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.localizedMessage ?: "Bağlantı hatası")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -62,10 +64,10 @@ class LabStatsRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 NetworkResult.Success(response.body()!!)
             } else {
-                NetworkResult.Error("Odalar alınamadı: ${response.code()} - ${response.message()}")
+                NetworkResult.Error("Odalar alınamadı: ${httpStatusMessage(response.code())}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error("Bağlantı hatası: ${e.message}")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -75,10 +77,10 @@ class LabStatsRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 NetworkResult.Success(response.body()!!.mode)
             } else {
-                NetworkResult.Error("Erişim modu alınamadı: ${response.code()} - ${response.message()}")
+                NetworkResult.Error("Erişim modu alınamadı: ${httpStatusMessage(response.code())}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error("Bağlantı hatası: ${e.message}")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -92,7 +94,7 @@ class LabStatsRepositoryImpl @Inject constructor(
                 NetworkResult.Error("Erişim modu güncellenemedi")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -106,7 +108,7 @@ class LabStatsRepositoryImpl @Inject constructor(
                 NetworkResult.Error("Çıkış işlemi başarısız: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error("Hata: ${e.message}")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

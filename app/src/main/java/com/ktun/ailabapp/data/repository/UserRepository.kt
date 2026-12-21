@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.model.User
 import com.ktun.ailabapp.data.remote.api.UsersApi
 import com.ktun.ailabapp.data.remote.dto.response.toUser
@@ -42,7 +43,7 @@ class UserRepository @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -74,7 +75,7 @@ class UserRepository @Inject constructor(
 
             NetworkResult.Success(users)
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -112,7 +113,7 @@ class UserRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e("Error: ${e.message}", throwable = e, tag = "UserRepository")
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -130,7 +131,7 @@ class UserRepository @Inject constructor(
                 NetworkResult.Error("Fotoğraf güncellenemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -143,7 +144,7 @@ class UserRepository @Inject constructor(
                 NetworkResult.Error("Kullanıcı silinemedi: ${response.code()}")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 }

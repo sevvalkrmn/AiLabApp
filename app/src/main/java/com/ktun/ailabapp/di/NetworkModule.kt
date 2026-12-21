@@ -155,6 +155,18 @@ object NetworkModule {
         return retrofit.create(NotificationApi::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun provideAdminApi(retrofit: Retrofit): AdminApi {
+        return retrofit.create(AdminApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideReportApi(retrofit: Retrofit): ReportApi {
+        return retrofit.create(ReportApi::class.java)
+    }
+
     // --- RFID API (Raspberry Pi) ---
 
     @Provides

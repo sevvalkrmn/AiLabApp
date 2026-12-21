@@ -40,11 +40,17 @@ fun UserDetailBottomSheet(
     onScoreUpdated: () -> Unit = {},
     onProjectClick: (String) -> Unit = {},
     onRfidClick: (String) -> Unit = {},
-    onDeleteClick: (String) -> Unit = {} // ✅ YENİ PARAMETRE
+    onDeleteClick: (String) -> Unit = {}, // ✅ YENİ PARAMETRE
+    onUserUpdated: () -> Unit = {}
 ) {
     // ✅ STATE TANIMLA
     var showAdjustScoreDialog by remember { mutableStateOf(false) }
     var showUpdateImageDialog by remember { mutableStateOf(false) }
+    var showEditInfoDialog by remember { mutableStateOf(false) }
+    var showStatusDialog by remember { mutableStateOf(false) }
+    var showCardDialog by remember { mutableStateOf(false) }
+    var showStatsDialog by remember { mutableStateOf(false) }
+    var showRolesDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,7 +98,11 @@ fun UserDetailBottomSheet(
                 onChangeRFID = {
                     onRfidClick(user.id)
                 },
-                onDeactivate = { /* TODO */ },
+                onChangeStatus = { showStatusDialog = true },
+                onEditInfo = { showEditInfoDialog = true },
+                onRegisterCard = { showCardDialog = true },
+                onLabStats = { showStatsDialog = true },
+                onSystemRoles = { showRolesDialog = true },
                 onDeleteAccount = {
                     onDeleteClick(user.id) // ✅ BAĞLA
                 }
@@ -113,6 +123,22 @@ fun UserDetailBottomSheet(
                 onScoreUpdated()
             }
         )
+    }
+
+    if (showEditInfoDialog) {
+        EditUserInfoDialog(user = user, onDismiss = { showEditInfoDialog = false }, onSaved = onUserUpdated)
+    }
+    if (showStatusDialog) {
+        UserStatusDialog(user = user, onDismiss = { showStatusDialog = false }, onSaved = onUserUpdated)
+    }
+    if (showCardDialog) {
+        RegisterCardDialog(user = user, onDismiss = { showCardDialog = false })
+    }
+    if (showRolesDialog) {
+        UserRolesDialog(user = user, onDismiss = { showRolesDialog = false }, onChanged = onUserUpdated)
+    }
+    if (showStatsDialog) {
+        UserLabStatsDialog(user = user, onDismiss = { showStatsDialog = false })
     }
 
     if (showUpdateImageDialog) {
@@ -165,7 +191,15 @@ private fun UserInfoCard(user: User) {
                 Spacer(modifier = Modifier.height(4.dp))
                 InfoRow(label = "Username", value = user.username ?: "N/A")
                 Spacer(modifier = Modifier.height(4.dp))
-                InfoRow(label = "Status", value = if (user.isActive) "Active" else "Inactive")
+                InfoRow(
+                    label = "Status",
+                    value = when (user.status) {
+                        1 -> "Pasif"
+                        2 -> "Askıda"
+                        3 -> "Onay bekliyor"
+                        else -> "Aktif"
+                    }
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 InfoRow(label = "Point", value = "${user.points ?: 0.0}")
             }
@@ -321,7 +355,11 @@ private fun ActionButtonsSection(
     onEditPhoto: () -> Unit,
     onViewActivity: () -> Unit,
     onChangeRFID: () -> Unit,
-    onDeactivate: () -> Unit,
+    onChangeStatus: () -> Unit,
+    onEditInfo: () -> Unit,
+    onRegisterCard: () -> Unit,
+    onLabStats: () -> Unit,
+    onSystemRoles: () -> Unit,
     onDeleteAccount: () -> Unit
 ) {
     Column(
@@ -378,14 +416,47 @@ private fun ActionButtonsSection(
             )
         }
 
+        // Row 3b: bilgi düzenleme + kart/istatistik
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActionButton(
+                text = "Bilgileri Düzenle",
+                onClick = onEditInfo,
+                modifier = Modifier.weight(1f)
+            )
+            ActionButton(
+                text = "Kartı Elle Tanımla",
+                onClick = onRegisterCard,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActionButton(
+                text = "Lab İstatistiği",
+                onClick = onLabStats,
+                modifier = Modifier.weight(1f)
+            )
+            ActionButton(
+                text = "Sistem Rollerini Yönet",
+                onClick = onSystemRoles,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
         // Row 4
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ActionButton(
-                text = "Deactive Duruma Getir",
-                onClick = onDeactivate,
+                text = "Hesap Durumunu Değiştir",
+                onClick = onChangeStatus,
                 modifier = Modifier.weight(1f),
                 color = WarningOrange
             )

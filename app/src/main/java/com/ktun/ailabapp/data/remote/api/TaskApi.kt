@@ -18,7 +18,7 @@ interface TaskApi {
     @GET("api/Tasks/project/{projectId}")
     suspend fun getProjectTasks(
         @Path("projectId") projectId: String,
-        @Query("page") page: Int? = null,
+        @Query("pageNumber") pageNumber: Int? = null,
         @Query("pageSize") pageSize: Int? = null
     ): Response<PaginatedResponse<TaskResponse>>
 

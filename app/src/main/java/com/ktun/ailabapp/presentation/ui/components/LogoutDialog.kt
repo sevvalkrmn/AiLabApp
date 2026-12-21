@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.components
 
+import com.ktun.ailabapp.ui.theme.AiLabTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +32,7 @@ fun LogoutDialog(
             ) {
                 Text(
                     text = "Evet",
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AiLabTheme.headlineColor,
                     fontWeight = FontWeight.Bold
                 )
             }

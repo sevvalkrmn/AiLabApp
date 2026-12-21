@@ -7,5 +7,5 @@
       renklerinin, uygulama içindeki MD3 koyu temayla eşleşmesi için
       kullanılır. Md3DarkPrimary her değiştiğinde bu satır da güncellenmeli.
     -->
-    <color name="primary_blue">#FF360185</color>
+    <color name="primary_blue">#FF060B52</color>
 </resources>

@@ -287,6 +287,12 @@ fun UsersListScreen(
                     }
                 )
             },
+            onUserUpdated = {
+                selectedUser?.let { user ->
+                    viewModel.loadUserDetail(user.id) { updatedUser -> selectedUser = updatedUser }
+                    viewModel.loadUsers()
+                }
+            },
             onDeleteClick = { userId -> // ✅ Silme Butonu Tıklandı
                 userToDelete = selectedUser // O anki seçili kullanıcı
                 showDeleteDialog = true

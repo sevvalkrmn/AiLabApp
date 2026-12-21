@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.util
 
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.resume
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +44,53 @@ class FirebaseAuthManager @Inject constructor() {
 
     /** OkHttp interceptor için non-blocking token erişimi */
     fun getTokenSync(): String? = cachedToken
+
+    private val refreshLock = Any()
+
+    /**
+     * Firebase kullanıcısını sunucudan tazeler (e-posta doğrulandı mı, e-posta değişti mi).
+     * Çevrimdışıysa hata yutulur ve eldeki kullanıcı döner.
+     */
+    suspend fun reloadCurrentUser(): FirebaseUser? {
+        val user = auth.currentUser ?: return null
+        try {
+            user.reload().await()
+        } catch (e: Exception) {
+            Logger.e("Firebase kullanıcısı tazelenemedi: ${e.message}", e, "FirebaseAuthManager")
+        }
+        return auth.currentUser
+    }
+
+    /** ID token'ı zorla yeniler (yeni e-posta / email_verified claim'leri için). */
+    suspend fun forceRefreshIdToken(): String? {
+        return try {
+            auth.currentUser?.getIdToken(true)?.await()?.token?.also { cachedToken = it }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * 401 sonrası token'ı zorla yeniler (API-Contract.md §3: getIdToken(forceRefresh=true)).
+     * Tek seferde yalnızca bir yenileme çalışır; paralel isteklerden biri token'ı yenilediyse
+     * diğerleri yeni token'ı kullanır. OkHttp iş parçacığından çağrılmalıdır (bloklar).
+     *
+     * @param failedToken 401 alan isteğin kullandığı token
+     * @return yeni token, yenilenemediyse null
+     */
+    fun refreshTokenBlocking(failedToken: String?): String? = synchronized(refreshLock) {
+        val current = cachedToken
+        if (!current.isNullOrEmpty() && current != failedToken) return current
+
+        val user = auth.currentUser ?: return null
+        return try {
+            val token = Tasks.await(user.getIdToken(true), 10, TimeUnit.SECONDS).token
+            if (!token.isNullOrEmpty()) cachedToken = token
+            token
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Firebase Auth hazır olana kadar bekler, ardından mevcut kullanıcıyı döner */
     suspend fun awaitCurrentUser(): FirebaseUser? = suspendCancellableCoroutine { cont ->
@@ -155,11 +204,12 @@ class FirebaseAuthManager @Inject constructor() {
         }
     }
 
-    // Update Email
-    suspend fun updateEmail(newEmail: String): Result<Unit> {
+    // Update Email: yeni adrese doğrulama e-postası gönderir. E-posta, kullanıcı
+    // bağlantıya tıklayana kadar değişmez.
+    suspend fun verifyBeforeUpdateEmail(newEmail: String): Result<Unit> {
         return try {
             val user = auth.currentUser ?: return Result.failure(Exception("Kullanıcı oturumu yok"))
-            user.updateEmail(newEmail).await()
+            user.verifyBeforeUpdateEmail(newEmail).await()
             Result.success(Unit)
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("Update: Bu e-posta adresi zaten kullanımda"))

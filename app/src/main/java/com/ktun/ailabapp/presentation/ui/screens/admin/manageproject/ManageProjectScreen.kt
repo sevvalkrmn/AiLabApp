@@ -1,5 +1,7 @@
 package com.ktun.ailabapp.presentation.ui.screens.admin.manageproject
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.adminFieldColors
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -113,6 +115,25 @@ fun ManageProjectScreen(
                         }
 
                         item {
+                            Spacer(Modifier.height(AppSpacing.lg))
+                            if (!project.responsibleName.isNullOrBlank()) {
+                                Text(
+                                    text = "Sorumlu: ${project.responsibleName}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(Modifier.height(AppSpacing.xs))
+                            }
+                            AiLabButton(
+                                text = "Projeyi Düzenle",
+                                onClick = { viewModel.showEditDialog() },
+                                variant = AiLabButtonVariant.Secondary,
+                                size = AiLabButtonSize.Small,
+                                fillWidth = false
+                            )
+                        }
+
+                        item {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -147,7 +168,8 @@ fun ManageProjectScreen(
                             Column {
                                 MemberManageRow(
                                     member = members[index],
-                                    onRemove = { viewModel.askRemoveMember(members[index]) }
+                                    onRemove = { viewModel.askRemoveMember(members[index]) },
+                                    onChangeRole = { viewModel.askChangeRole(members[index]) }
                                 )
                                 if (index < members.lastIndex) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -182,6 +204,38 @@ fun ManageProjectScreen(
         )
     }
 
+    if (state.showEditDialog) {
+        state.project?.let { project ->
+            EditProjectDialog(
+                project = project,
+                users = state.allUsers,
+                isProcessing = state.isProcessing,
+                onDismiss = { viewModel.hideEditDialog() },
+                onConfirm = { name, description, responsibleId -> viewModel.saveProject(name, description, responsibleId) }
+            )
+        }
+    }
+
+    state.memberToChangeRole?.let { member ->
+        val toCaptain = member.role != "Captain"
+        AlertDialog(
+            onDismissRequest = { if (!state.isProcessing) viewModel.cancelChangeRole() },
+            title = { Text("Proje rolünü değiştir") },
+            text = {
+                Text(
+                    if (toCaptain) "\"${member.fullName}\" kaptan yapılacak. Projede en fazla bir kaptan olabilir; mevcut kaptan varsa sunucu işlemi reddeder (bunun yerine kaptan değişimini kullanın)."
+                    else "\"${member.fullName}\" kaptanlıktan çıkarılıp üye yapılacak."
+                )
+            },
+            confirmButton = {
+                AdminTextButton(onClick = { viewModel.confirmChangeRole() }, enabled = !state.isProcessing) { Text("Onayla") }
+            },
+            dismissButton = {
+                AdminTextButton(onClick = { viewModel.cancelChangeRole() }, enabled = !state.isProcessing) { Text("Vazgeç") }
+            }
+        )
+    }
+
     if (state.showDeleteDialog) {
         ConfirmDialog(
             title = "Projeyi Sil",
@@ -195,7 +249,7 @@ fun ManageProjectScreen(
 }
 
 @Composable
-private fun MemberManageRow(member: ProjectMember, onRemove: () -> Unit) {
+private fun MemberManageRow(member: ProjectMember, onRemove: () -> Unit, onChangeRole: () -> Unit) {
     val isCaptain = member.role == "Captain"
 
     Row(
@@ -220,6 +274,10 @@ private fun MemberManageRow(member: ProjectMember, onRemove: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+
+        AdminTextButton(onClick = onChangeRole) {
+            Text(if (isCaptain) "Üye yap" else "Kaptan yap")
         }
 
         if (isCaptain) {
@@ -336,6 +394,7 @@ private fun AddMemberDialog(
                     onExpandedChange = { expanded = it }
                 ) {
                     OutlinedTextField(
+        colors = adminFieldColors(),
                         value = selectedUser?.fullName ?: "",
                         onValueChange = {},
                         readOnly = true,
@@ -430,5 +489,70 @@ private fun AddMemberDialog(
                 fillWidth = false
             )
         }
+    )
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditProjectDialog(
+    project: com.ktun.ailabapp.data.remote.dto.response.ProjectDetailResponse,
+    users: List<User>,
+    isProcessing: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (name: String, description: String, responsibleId: String?) -> Unit
+) {
+    var name by remember { mutableStateOf(project.name) }
+    var description by remember { mutableStateOf(project.description.orEmpty()) }
+    var responsibleId by remember { mutableStateOf(project.responsible) }
+    var expanded by remember { mutableStateOf(false) }
+    val responsibleLabel = users.firstOrNull { it.id == responsibleId }?.fullName
+        ?: project.responsibleName.takeIf { responsibleId != null && responsibleId == project.responsible }
+        ?: "Sorumlu yok"
+
+    AlertDialog(
+        onDismissRequest = { if (!isProcessing) onDismiss() },
+        title = { Text("Projeyi Düzenle") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+        colors = adminFieldColors(),
+                    value = name, onValueChange = { if (it.length <= 200) name = it },
+                    label = { Text("Proje adı") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+        colors = adminFieldColors(),
+                    value = description, onValueChange = { if (it.length <= 1000) description = it },
+                    label = { Text("Açıklama") }, maxLines = 4, modifier = Modifier.fillMaxWidth()
+                )
+                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+                    OutlinedTextField(
+        colors = adminFieldColors(),
+                        value = responsibleLabel, onValueChange = {}, readOnly = true,
+                        label = { Text("Sorumlu") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor()
+                    )
+                    ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Sorumlu yok") },
+                            onClick = { responsibleId = null; expanded = false }
+                        )
+                        users.forEach { user ->
+                            DropdownMenuItem(
+                                text = { Text(user.fullName) },
+                                onClick = { responsibleId = user.id; expanded = false }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            AdminTextButton(onClick = { onConfirm(name, description, responsibleId) }, enabled = name.isNotBlank() && !isProcessing) {
+                Text(if (isProcessing) "Kaydediliyor…" else "Kaydet")
+            }
+        },
+        dismissButton = { AdminTextButton(onClick = onDismiss, enabled = !isProcessing) { Text("Vazgeç") } }
     )
 }

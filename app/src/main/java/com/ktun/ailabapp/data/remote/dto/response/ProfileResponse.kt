@@ -8,12 +8,12 @@ data class ProfileResponse(
     val id: String,
     val email: String,
     @SerializedName("schoolNumber")
-    val schoolNumber: String,
+    val schoolNumber: String? = null,
     @SerializedName("fullName")
     val fullName: String,
     @SerializedName("surname")
     val surname: String = "",
-    val phone: String,
+    val phone: String? = null,
     @SerializedName("profileImageUrl")
     val profileImageUrl: String?,
     @SerializedName("totalScore")

@@ -1,7 +1,10 @@
 package com.ktun.ailabapp.data.repository
 
+import com.ktun.ailabapp.util.serverMessageOrNull
+import com.ktun.ailabapp.util.toUserMessage
 import com.ktun.ailabapp.data.remote.api.TaskApi
 import com.ktun.ailabapp.data.remote.dto.request.CreateTaskRequest
+import com.ktun.ailabapp.data.remote.dto.request.UpdateTaskRequest
 import com.ktun.ailabapp.data.remote.dto.request.UpdateTaskStatusRequest
 import com.ktun.ailabapp.data.remote.dto.response.TaskHistory
 import com.ktun.ailabapp.data.remote.dto.response.TaskResponse
@@ -23,6 +26,8 @@ class TaskRepository @Inject constructor(
 
     private companion object {
         const val MY_TASKS_TTL_MS = 2 * 60 * 1000L
+        const val PROJECT_TASKS_PAGE_SIZE = 100 // sözleşme: en çok 100
+        const val MAX_TASK_PAGES = 20
     }
 
     private val myTasksCache = ConcurrentHashMap<String, CacheEntry<List<TaskResponse>>>()
@@ -39,35 +44,43 @@ class TaskRepository @Inject constructor(
             try {
                 Logger.d( "Proje görevleri çekiliyor: $projectId")
 
-                val response = taskApi.getProjectTasks(projectId)
+                // Sözleşme: sayfalı liste (varsayılan 20, en çok 100). Tüm sayfaları topla.
+                val tasks = mutableListOf<TaskResponse>()
+                var page = 1
 
-                if (response.isSuccessful && response.body() != null) {
-                    val paginatedResponse = response.body()!!
-                    val tasks = paginatedResponse.items
+                while (page <= MAX_TASK_PAGES) {
+                    val response = taskApi.getProjectTasks(projectId, page, PROJECT_TASKS_PAGE_SIZE)
+                    val body = response.body()
 
-                    Logger.d( "Görev sayısı: ${tasks.size}")
+                    if (!response.isSuccessful || body == null) {
+                        val errorBody = response.errorBody()?.string()
 
-                    NetworkResult.Success(tasks)
-                } else {
-                    val errorBody = response.errorBody()?.string()
+                        Logger.e( """
+                            Görevler Error:
+                            Code: ${response.code()}
+                            Error: $errorBody
+                        """.trimIndent())
 
-                    Logger.e( """
-                        Görevler Error:
-                        Code: ${response.code()}
-                        Error: $errorBody
-                    """.trimIndent())
-
-                    val errorMessage = when (response.code()) {
-                        401 -> "Oturum süresi dolmuş."
-                        403 -> "Bu projenin görevlerini görüntüleme yetkiniz yok."
-                        404 -> "Proje bulunamadı."
-                        else -> "Görevler yüklenemedi."
+                        val errorMessage = when (response.code()) {
+                            401 -> "Oturum süresi dolmuş."
+                            403 -> "Bu projenin görevlerini görüntüleme yetkiniz yok."
+                            404 -> "Proje bulunamadı."
+                            else -> "Görevler yüklenemedi."
+                        }
+                        return@withContext NetworkResult.Error(errorMessage)
                     }
-                    NetworkResult.Error(errorMessage)
+
+                    tasks += body.items
+                    if (!body.hasNext || body.items.isEmpty()) break
+                    page++
                 }
+
+                Logger.d( "Görev sayısı: ${tasks.size}")
+
+                NetworkResult.Success(tasks)
             } catch (e: Exception) {
                 Logger.e( "Görevler Exception", e)
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 
@@ -104,7 +117,7 @@ class TaskRepository @Inject constructor(
                 }
             } catch (e: Exception) {
                 Logger.e( "My Tasks Exception", e)
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 
@@ -117,7 +130,7 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Error("Görev detayı alınamadı")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -128,6 +141,10 @@ class TaskRepository @Inject constructor(
         assigneeId: String?,
         dueDate: String?
     ): NetworkResult<TaskResponse> = withContext(Dispatchers.IO) {
+        // Sözleşme: assigneeId zorunlu
+        if (assigneeId.isNullOrBlank()) {
+            return@withContext NetworkResult.Error("Görev için bir kişi seçilmelidir.")
+        }
         try {
             val request = CreateTaskRequest(
                 title = title,
@@ -144,10 +161,47 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Success(response.body()!!)
             } else {
                 val errorBody = response.errorBody()?.string()
-                NetworkResult.Error("Görev oluşturulamadı: $errorBody")
+                NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Görev oluşturulamadı (${response.code()})")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
+        }
+    }
+
+    override suspend fun updateTask(
+        taskId: String,
+        title: String?,
+        description: String?,
+        assigneeId: String?,
+        dueDate: String?
+    ): NetworkResult<TaskResponse> = withContext(Dispatchers.IO) {
+        try {
+            val response = taskApi.updateTask(
+                taskId,
+                UpdateTaskRequest(
+                    title = title,
+                    description = description,
+                    status = null, // Durum değişimi puanlamayı tetiklemediği için bilerek PUT /status kullanılıyor
+                    assigneeId = assigneeId,
+                    dueDate = dueDate
+                )
+            )
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                myTasksCache.clear()
+                NetworkResult.Success(body)
+            } else {
+                val errorBody = response.errorBody()?.string()
+                NetworkResult.Error(
+                    serverMessageOrNull(errorBody) ?: when (response.code()) {
+                        403 -> "Bu görevi düzenleme yetkiniz yok."
+                        404 -> "Görev bulunamadı."
+                        else -> "Görev güncellenemedi (${response.code()})"
+                    }
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -160,10 +214,10 @@ class TaskRepository @Inject constructor(
                 NetworkResult.Success(Unit)
             } else {
                 val errorBody = response.errorBody()?.string()
-                NetworkResult.Error("Görev silinemedi: $errorBody")
+                NetworkResult.Error(serverMessageOrNull(errorBody) ?: "Görev silinemedi (${response.code()})")
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -181,6 +235,7 @@ class TaskRepository @Inject constructor(
                 "Todo" -> 0
                 "InProgress" -> 1
                 "Done" -> 2
+                "Cancelled" -> 3
                 else -> 0
             }
 
@@ -213,7 +268,7 @@ class TaskRepository @Inject constructor(
             }
         } catch (e: Exception) {
             Logger.e( "Durum güncelleme exception", e)
-            NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+            NetworkResult.Error(e.toUserMessage())
         }
     }
 
@@ -228,7 +283,7 @@ class TaskRepository @Inject constructor(
                     NetworkResult.Error("Görev geçmişi yüklenemedi: ${response.code()}")
                 }
             } catch (e: Exception) {
-                NetworkResult.Error(e.message ?: "Bilinmeyen hata")
+                NetworkResult.Error(e.toUserMessage())
             }
         }
 }

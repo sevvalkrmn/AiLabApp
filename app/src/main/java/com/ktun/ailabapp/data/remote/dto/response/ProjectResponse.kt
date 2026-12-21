@@ -34,6 +34,13 @@ data class MyProjectsResponse(
     @SerializedName("captainNames")
     val captainNames: List<String> = emptyList(),
 
+    @SerializedName("responsible")
+    val responsible: String? = null,
+
+    @SerializedName("responsibleName")
+    val responsibleName: String? = null,
+
+    // Sunucu döndürmez: ProjectRepository.getMyProjects, roleFilter=Captain çağrısıyla doldurur
     @SerializedName("userRole")
     val userRole: String? = null
 
@@ -55,6 +62,38 @@ data class ProjectDetailResponse(
     @SerializedName("updatedAt")
     val updatedAt: String? = null,
 
+    @SerializedName("createdBy")
+    val createdBy: String? = null,
+
+    @SerializedName("createdByName")
+    val createdByName: String? = null,
+
+    @SerializedName("responsible")
+    val responsible: String? = null,
+
+    @SerializedName("responsibleName")
+    val responsibleName: String? = null,
+
+    @SerializedName("memberCount")
+    val memberCount: Int = 0,
+
+    // Sözleşme (GET /api/projects/{id}): görev sayıları düz alanlar olarak gelir
+    @SerializedName("taskCount")
+    val taskCount: Int = 0,
+
+    @SerializedName("todoTaskCount")
+    val todoTaskCount: Int = 0,
+
+    @SerializedName("inProgressTaskCount")
+    val inProgressTaskCount: Int = 0,
+
+    @SerializedName("doneTaskCount")
+    val doneTaskCount: Int = 0,
+
+    @SerializedName("cancelledTaskCount")
+    val cancelledTaskCount: Int = 0,
+
+    // Düz alanlardan [withTaskStatistics] ile doldurulur
     @SerializedName("taskStatistics")
     val taskStatistics: TaskStatistics = TaskStatistics(),
 
@@ -85,6 +124,12 @@ data class TaskStatistics(
 data class ProjectMember(
     @SerializedName("userId")
     val userId: String = "",
+    @SerializedName("userName")
+    val userName: String? = null,
+    @SerializedName("surname")
+    val surname: String? = null,
+    @SerializedName("addedAt")
+    val addedAt: String? = null,
 
     @SerializedName("fullName")
     val fullName: String = "İsimsiz",
@@ -98,6 +143,22 @@ data class ProjectMember(
     @SerializedName("role")
     val role: String = "Member"
 )
+
+/**
+ * Sözleşmedeki düz görev sayılarını (taskCount, todoTaskCount, ...) [TaskStatistics]'e çevirir.
+ * Eski biçimde (iç içe taskStatistics) gelen yanıtlara dokunmaz.
+ */
+fun ProjectDetailResponse.withTaskStatistics(): ProjectDetailResponse {
+    if (taskStatistics.total > 0 || taskCount == 0) return this
+    return copy(
+        taskStatistics = TaskStatistics(
+            total = taskCount,
+            todo = todoTaskCount,
+            inProgress = inProgressTaskCount,
+            done = doneTaskCount
+        )
+    )
+}
 
 // ✅ MAPPING FONKSIYONLARI
 
@@ -127,7 +188,7 @@ fun ProjectDetailResponse.toUserProject(userId: String): UserProject {
 
 /**
  * MyProjectsResponse → UserProject mapping
- * Backend zaten userRole döndürüyor
+ * userRole sunucudan gelmez, ProjectRepository doldurur
  */
 fun MyProjectsResponse.toUserProject(): UserProject {
     return UserProject(

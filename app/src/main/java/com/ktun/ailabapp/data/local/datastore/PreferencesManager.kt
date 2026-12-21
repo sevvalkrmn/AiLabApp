@@ -16,52 +16,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class PreferencesManager(private val context: Context) {
 
     companion object {
-        private val TOKEN_KEY = stringPreferencesKey("auth_token")
-        private val REFRESH_TOKEN_KEY = stringPreferencesKey("refresh_token")
         private val USER_ID_KEY = stringPreferencesKey("user_id")
         private val EMAIL_KEY = stringPreferencesKey("email")
         private val FIRST_NAME_KEY = stringPreferencesKey("first_name")
         private val LAST_NAME_KEY = stringPreferencesKey("last_name")
         private val PHONE_KEY = stringPreferencesKey("phone")
         private val REMEMBER_ME_KEY = booleanPreferencesKey("remember_me")
-    }
-
-    // Token okuma
-    fun getToken(): Flow<String?> = context.dataStore.data.map { preferences ->
-        preferences[TOKEN_KEY]
-    }
-
-    // Token kaydetme
-    suspend fun saveToken(token: String) {
-        context.dataStore.edit { preferences ->
-            preferences[TOKEN_KEY] = token
-        }
-    }
-
-    // Token temizleme
-    suspend fun clearToken() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(TOKEN_KEY)
-        }
-    }
-
-    // RefreshToken okuma
-    fun getRefreshToken(): Flow<String?> = context.dataStore.data.map { preferences ->
-        preferences[REFRESH_TOKEN_KEY]
-    }
-
-    // Refresh token kaydetme
-    suspend fun saveRefreshToken(refreshToken: String) {
-        context.dataStore.edit { preferences ->
-            preferences[REFRESH_TOKEN_KEY] = refreshToken
-        }
-    }
-
-    // Refresh token temizleme
-    suspend fun clearRefreshToken() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(REFRESH_TOKEN_KEY)
-        }
     }
 
     // Remember Me kaydetme

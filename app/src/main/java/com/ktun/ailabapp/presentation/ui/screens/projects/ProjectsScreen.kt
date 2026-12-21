@@ -291,8 +291,10 @@ fun ProjectCard(
                 }
             }
 
-            val isCaptain = project.userRole == "Captain" ||
-                (currentUserFullName.isNotEmpty() &&
+            // userRole ProjectRepository'de roleFilter=Captain çağrısından hesaplanır; yalnızca
+            // hesaplanamadıysa (null) isim eşleştirmesine düşülür.
+            val isCaptain = project.userRole?.let { it == "Captain" }
+                ?: (currentUserFullName.isNotEmpty() &&
                     project.captainNames.any { captainEntry ->
                         captainEntry.equals(currentUserFullName, ignoreCase = true) ||
                         currentUserFullName.startsWith(captainEntry.trim(), ignoreCase = true) ||

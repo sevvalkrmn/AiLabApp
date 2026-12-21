@@ -1,5 +1,6 @@
 package com.ktun.ailabapp.presentation.ui.components
 
+import com.ktun.ailabapp.presentation.ui.screens.admin.AdminTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -20,7 +21,9 @@ import java.util.TimeZone
 @Composable
 fun TaskDetailDialog(
     task: TaskResponse,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onEdit: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null
 ) {
     AnimatedDialog(onDismiss = onDismiss) {
         Card(
@@ -133,13 +136,19 @@ fun TaskDetailDialog(
                     }
                 }
 
-                // Kapat butonu
+                // Kapat butonu (kaptan/admin için ayrıca Düzenle ve Sil)
                 Spacer(Modifier.height(4.dp))
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text("Kapat")
+                    onDelete?.let {
+                        AdminTextButton(onClick = it) { Text("Sil", color = MaterialTheme.colorScheme.error) }
+                    }
+                    onEdit?.let {
+                        AdminTextButton(onClick = it) { Text("Düzenle") }
+                    }
+                    AdminTextButton(onClick = onDismiss) { Text("Kapat") }
                 }
             }
         }
@@ -172,6 +181,7 @@ fun getStatusText(status: String): String {
         "Todo" -> "Yapilacak"
         "InProgress" -> "Devam Ediyor"
         "Done" -> "Tamamlandi"
+        "Cancelled" -> "Iptal Edildi"
         else -> status
     }
 }

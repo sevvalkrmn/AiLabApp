@@ -59,7 +59,9 @@ fun UserResponse.toUser(): User {
         studentNumber = schoolNumber,           // ✅ schoolNumber → studentNumber
         username = username,                    // ✅ YENİ
         profileImageUrl = profileImageUrl,
-        isActive = status == 1,                 // ✅ status 1 ise active
+        isActive = status == null || status == 0, // Sözleşme: 0 = Active
+        status = status,
+        surname = surname,
         points = totalScore ?: 0.0,             // ✅ totalScore → points (Double)
         lastLabEntry = lastLabEntry,            // ✅ YENİ
         roles = roles,                          // ✅ Liste olarak

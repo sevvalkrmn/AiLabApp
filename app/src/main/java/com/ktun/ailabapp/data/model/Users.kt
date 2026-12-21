@@ -11,6 +11,9 @@ data class User(
     val username: String? = null,
     val profileImageUrl: String? = null,
     val isActive: Boolean = true,
+    /** Sözleşme: 0 = Aktif, 1 = Pasif, 2 = Askıda, 3 = Onay bekliyor. */
+    val status: Int? = null,
+    val surname: String? = null,
     val points: Double? = 0.0,
     val lastLabEntry: String? = null,
     val roles: List<String>? = null,

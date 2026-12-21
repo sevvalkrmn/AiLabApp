@@ -36,6 +36,8 @@ data class ProjectDetailUiState(
     val showRemoveMemberDialog: Boolean = false,
     val showDeleteProjectDialog: Boolean = false,
     val showCreateTaskDialog: Boolean = false,
+    val showEditTaskDialog: Boolean = false,
+    val showDeleteTaskDialog: Boolean = false,
     val showSendAnnouncementDialog: Boolean = false,
     val availableUsers: List<User> = emptyList(),
     val announcementMessage: String? = null,
@@ -90,7 +92,7 @@ class ProjectDetailViewModel @Inject constructor(
                 is NetworkResult.Success -> {
                     projectResult.data?.let { project ->
                         val isCaptain = project.captains.any { it.userId == currentUserId }
-                        val projectTasks = fetchProjectTasks(project.name)
+                        val projectTasks = fetchProjectTasks(project, seeAll = isAdmin || isCaptain)
 
                         // Proje ve görevler tek seferde yayınlanır; içerik iki parça halinde zıplamaz.
                         _uiState.update { state ->
@@ -114,9 +116,17 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchProjectTasks(projectName: String): List<TaskResponse>? {
+    /**
+     * Kaptan ve admin projenin tüm görevlerini görür (GET /tasks/project/{id}); böylece başkasına
+     * atanan görevleri de düzenleyebilir. Üyeler yalnızca kendi görevlerini görmeye devam eder.
+     */
+    private suspend fun fetchProjectTasks(project: ProjectDetailResponse, seeAll: Boolean): List<TaskResponse>? {
+        if (seeAll) {
+            val all = taskRepository.getProjectTasks(project.id)
+            if (all is NetworkResult.Success) return all.data
+        }
         return when (val result = taskRepository.getMyTasks(null)) {
-            is NetworkResult.Success -> result.data?.filter { it.projectName == projectName }
+            is NetworkResult.Success -> result.data?.filter { it.projectName == project.name }
             else -> null
         }
     }
@@ -194,6 +204,48 @@ class ProjectDetailViewModel @Inject constructor(
     fun hideDeleteProjectDialog() { _uiState.update { it.copy(showDeleteProjectDialog = false) } }
     fun showCreateTaskDialog() { _uiState.update { it.copy(showCreateTaskDialog = true) } }
     fun hideCreateTaskDialog() { _uiState.update { it.copy(showCreateTaskDialog = false) } }
+
+    fun showEditTaskDialog() { _uiState.update { it.copy(showEditTaskDialog = true) } }
+    fun hideEditTaskDialog() { _uiState.update { it.copy(showEditTaskDialog = false) } }
+    fun showDeleteTaskDialog() { _uiState.update { it.copy(showDeleteTaskDialog = true) } }
+    fun hideDeleteTaskDialog() { _uiState.update { it.copy(showDeleteTaskDialog = false) } }
+
+    /** Yalnızca değişen alanlar gönderilir (sözleşme: kısmi güncelleme). */
+    fun updateTask(title: String, description: String?, assigneeId: String?, dueDate: String?) {
+        val task = _uiState.value.selectedTask ?: return
+        val changedTitle = title.takeIf { it != task.title }
+        val changedDescription = description?.takeIf { it != task.description }
+        val changedAssignee = assigneeId?.takeIf { it != task.assigneeId }
+        val changedDueDate = dueDate?.takeIf { it != task.dueDate }
+        if (changedTitle == null && changedDescription == null && changedAssignee == null && changedDueDate == null) {
+            _uiState.update { it.copy(showEditTaskDialog = false) }
+            return
+        }
+        viewModelScope.launch {
+            when (val result = taskRepository.updateTask(task.id, changedTitle, changedDescription, changedAssignee, changedDueDate)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(showEditTaskDialog = false, selectedTask = result.data ?: it.selectedTask, errorMessage = null) }
+                    refreshProject()
+                }
+                is NetworkResult.Error -> _uiState.update { it.copy(errorMessage = result.message) }
+                else -> {}
+            }
+        }
+    }
+
+    fun deleteSelectedTask() {
+        val task = _uiState.value.selectedTask ?: return
+        viewModelScope.launch {
+            when (val result = taskRepository.deleteTask(task.id)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(showDeleteTaskDialog = false, selectedTask = null, errorMessage = null) }
+                    refreshProject()
+                }
+                is NetworkResult.Error -> _uiState.update { it.copy(showDeleteTaskDialog = false, errorMessage = result.message) }
+                else -> {}
+            }
+        }
+    }
 
     fun createTask(title: String, description: String?, assigneeId: String?, dueDate: String?) {
         viewModelScope.launch {
@@ -312,7 +364,7 @@ class ProjectDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val projectId = _uiState.value.project?.id ?: return@launch
 
-            val hasIncompleteTasks = _uiState.value.tasks.any { it.status != "Done" }
+            val hasIncompleteTasks = _uiState.value.tasks.any { it.status != "Done" && it.status != "Cancelled" }
             if (hasIncompleteTasks) {
                 _uiState.update {
                     it.copy(
